@@ -153,6 +153,21 @@
     font-size:1.6rem; box-shadow:0 6px 24px var(--accent-soft); transition:transform .15s;
   }
   .play-btn:active{ transform:scale(.93); }
+  /* Tooltips on the timer's Reset and Play / Pause buttons (text comes from data-tip).
+     Shown on mouse hover and on keyboard focus; touch screens have no hover. */
+  .controls .btn[data-tip]{ position:relative; }
+  .controls .btn[data-tip]::after{
+    content:attr(data-tip); position:absolute; bottom:calc(100% + 10px); left:50%;
+    transform:translate(-50%,4px); white-space:nowrap; pointer-events:none; z-index:30;
+    padding:6px 10px; border-radius:8px; font-size:.78rem; font-weight:500; line-height:1.2;
+    background:var(--text); color:var(--bg); box-shadow:0 4px 14px rgba(0,0,0,.2);
+    opacity:0; visibility:hidden; transition:opacity .15s ease, transform .15s ease, visibility 0s linear .15s;
+  }
+  .controls .btn[data-tip]:focus-visible::after{ opacity:1; visibility:visible; transform:translate(-50%,0); transition-delay:0s; }
+  @media (hover:hover){
+    .controls .btn[data-tip]:hover::after{ opacity:1; visibility:visible; transform:translate(-50%,0); transition-delay:.35s, .35s, .35s; }
+  }
+  @media (prefers-reduced-motion:reduce){ .controls .btn[data-tip]::after{ transition:none; } }
   .reset-btn{
     width:52px; height:52px; border-radius:50%; background:var(--surface); color:var(--text-dim);
     border:1px solid var(--border); font-size:1.1rem; transition:color .2s, transform .15s;

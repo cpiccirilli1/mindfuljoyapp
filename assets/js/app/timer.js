@@ -127,6 +127,12 @@ function beginSession(){
   renderSession(0);
 }
 
+// The Play button's name (for screen readers) and its tooltip change with the state.
+function setPlayLabel(name){
+  playBtn.setAttribute('aria-label', name);
+  playBtn.dataset.tip = name + ' (Space)';
+}
+
 function play(){
   pauseOthers('main');
   ensureAudio();
@@ -134,7 +140,7 @@ function play(){
   if(phase === 'idle') readLength();
   setLengthLocked(true);
   playBtn.innerHTML = '&#10074;&#10074;';
-  playBtn.setAttribute('aria-label','Pause');
+  setPlayLabel('Pause');
   isRunning = true;
 
   if(phase === 'idle'){
@@ -169,7 +175,7 @@ function pause(){
   phasePausedElapsed = (Date.now() - phaseStartTimestamp)/1000;
   stopTick();
   playBtn.innerHTML = '&#9654;';
-  playBtn.setAttribute('aria-label','Resume');
+  setPlayLabel('Resume');
   phaseLabel.textContent = 'Paused';
   announce('Paused');
 }
@@ -180,7 +186,7 @@ function finish(){
   stopTick();
   playBell('end');
   playBtn.innerHTML = '&#9654;';
-  playBtn.setAttribute('aria-label','Start');
+  setPlayLabel('Start');
   phaseLabel.textContent = 'Complete';
   announce('Session complete');
   recordSession(isSeq() ? 'seq' : 'timer', totalSeconds);
@@ -208,7 +214,7 @@ export function reset(){
   readLength();
   renderIdle();
   playBtn.innerHTML = '&#9654;';
-  playBtn.setAttribute('aria-label','Start');
+  setPlayLabel('Start');
   phaseLabel.textContent = 'Ready';
   announce('Timer reset');
   setLengthLocked(false);

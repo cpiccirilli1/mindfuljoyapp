@@ -9,7 +9,7 @@
 //
 // CACHE_VERSION is written by `node tools/stamp-sw.mjs` (a fingerprint of every file listed below).
 // Run it before each commit that changes the site; `node --test tests/` fails if it was forgotten.
-const CACHE_VERSION = 'mj-7d2dff0d';
+const CACHE_VERSION = 'mj-f8b62d04';
 const PRECACHE = [
   './', 'index.html', 'about.html', 'privacy.html', 'terms.html', 'articles.html', 'getting-started.html', 'what-is-mindfulness.html', 'install-app.html', 'manifest.webmanifest',
   'assets/css/styles.css',
