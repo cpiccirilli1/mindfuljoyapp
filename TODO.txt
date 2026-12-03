@@ -137,7 +137,8 @@ Effectiveness
        Export button on the History page (Safari clears a site's data after about 7 days unused,
        unless the site is installed).
 Efficiency
-[ ] 4. Load bell sounds on demand: the five mp3s (about 412 KB, two thirds of the first load) are
+[x] 4. (built Dec 3; the offline cache still saves all five in the background)
+       Load bell sounds on demand: the five mp3s (about 412 KB, two thirds of the first load) are
        fetched and decoded at page load. Load only the chosen bell and the interval bell.
 [ ] 5. Debounce the settings save (about 300 ms): it now rewrites about 30 fields after every click,
        tap and slider movement anywhere on the page.

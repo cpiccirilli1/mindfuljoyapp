@@ -12,6 +12,8 @@ document.addEventListener('visibilitychange', ()=>{
 });
 
 // Real bell recordings (CC0), loaded from assets/audio/. See assets/audio/CREDITS.txt.
+// They are loaded on demand: only the chosen bell and the interval bell are needed, so the other
+// bells are not downloaded or decoded unless the person picks one.
 const SOUND_FILES = { bowl:'assets/audio/bowl.mp3', burma:'assets/audio/burma.mp3', singing:'assets/audio/singing.mp3', gong:'assets/audio/gong.mp3', interval:'assets/audio/interval.mp3' };
 export const BELL_OPTIONS = [
   { id:'bowl',    name:'Singing Bowl' },
@@ -21,28 +23,43 @@ export const BELL_OPTIONS = [
 ];
 const BELL_GAP = 4;          // seconds between strikes when several bells are set
 const INTERVAL_GAIN = 0.8;
-const buffers = {};          // id -> Promise<AudioBuffer|null>
+const downloads = {};        // id -> Promise<ArrayBuffer|null>   (the file, not yet turned into sound)
+const buffers = {};          // id -> Promise<AudioBuffer|null>   (decoded and ready to play)
 let activeSources = [];
 
-function ensureCtx(){
-  if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }
-  return audioCtx;
-}
 function decodeBuf(ctx, arr){
   return new Promise((res, rej)=>{
     const p = ctx.decodeAudioData(arr, res, rej);
     if(p && p.catch) p.catch(rej);
   });
 }
-function loadSounds(){
-  try{ ensureCtx(); }catch(e){ return; }
-  Object.keys(SOUND_FILES).forEach(id=>{
-    if(buffers[id]) return;
-    buffers[id] = fetch(SOUND_FILES[id])
+// Download a recording (no audio context needed, so this is safe before the first tap).
+function download(id){
+  if(!SOUND_FILES[id]) return Promise.resolve(null);
+  if(!downloads[id]){
+    downloads[id] = fetch(SOUND_FILES[id])
       .then(r=>{ if(!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
-      .then(ab=>decodeBuf(audioCtx, ab))
-      .catch(()=>null);
-  });
+      .catch(()=>{ delete downloads[id]; return null; });   // forget a failure so a later try can work
+  }
+  return downloads[id];
+}
+// Download and decode a recording the first time it is needed. Resolves to null if it cannot be used.
+function loadSound(id){
+  if(!buffers[id]){
+    buffers[id] = download(id).then(ab=>{
+      if(!ab) throw new Error('no data');
+      ensureAudio();
+      return decodeBuf(audioCtx, ab);
+    }).catch(()=>{ delete buffers[id]; return null; });
+  }
+  return buffers[id];
+}
+// When the browser is idle, fetch the two files a session will need, so the first bell is quick.
+// (This only downloads them; nothing is decoded until the person starts something.)
+function prefetchSoon(){
+  const go = ()=>{ download(settings.bellSound); download('interval'); };
+  if('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 3000 });
+  else setTimeout(go, 1500);
 }
 
 // Synthesized fallback, only used if a recording fails to decode.
@@ -66,8 +83,7 @@ function synthChime(freq, dur){
 export function playSound(id, count, gain){
   ensureAudio();
   const ctx = audioCtx;
-  const p = buffers[id] || Promise.resolve(null);
-  p.then(buf=>{
+  loadSound(id).then(buf=>{
     if(!buf){ synthChime(id==='interval' ? 880 : 392, 3); return; }
     const t0 = ctx.currentTime + 0.03;
     for(let i=0;i<count;i++){
@@ -129,7 +145,7 @@ export async function scheduleBells(events){
   if(!plans.length) return true;                       // nothing to ring: nothing to book
   try{ ensureAudio(); }catch(e){ return false; }
   const ids = [...new Set(plans.map(p=> p.plan.id))];
-  const bufs = await Promise.all(ids.map(id=> buffers[id] || Promise.resolve(null)));
+  const bufs = await Promise.all(ids.map(loadSound));
   if(token !== bookToken) return false;                // a newer booking took over while loading
   if(bufs.some(b=> !b)) return false;                  // a recording is missing: let the timer do it
   if(audioCtx.state !== 'running'){ try{ await audioCtx.resume(); }catch(e){} }
@@ -183,7 +199,7 @@ export function playBell(kind, soundBooked){
   if(kind==='segment' && !settings.segEnabled) return;
   chime(kind, kind==='start' ? settings.startCount : kind==='end' ? settings.endCount : kind==='segment' ? settings.segCount : 1);
 }
-loadSounds();
+prefetchSoon();
 
 // ----- Gentle cues for the breathing pacer -----
 // Short, soft tones made right in the browser (a sine wave with a gentle fade in and out), so there are
