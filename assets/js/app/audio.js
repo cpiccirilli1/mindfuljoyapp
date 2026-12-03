@@ -84,6 +84,78 @@ export function playSound(id, count, gain){
 export function stopBells(){
   activeSources.forEach(s=>{ try{ s.stop(); }catch(e){} });
   activeSources = [];
+  bookToken++;
+  booked.forEach(b=>{ try{ b.src.stop(); }catch(e){} });   // booked bells too, ringing or not
+  booked = [];
+}
+
+// ----- Bells booked ahead on the audio clock -----
+// A page timer is paused or slowed down by phones when the screen locks, but sound that was booked on the
+// audio clock keeps its time. So when a session starts, every bell still to come is booked in advance
+// (scheduleBells). Pausing, resetting or changing a bell setting cancels them and books them again.
+// If booking fails, or the audio is suspended, the timer rings the bells itself as it always did.
+let booked = [];             // { src, when } for bells booked but possibly not yet started
+let bookToken = 0;           // lets a newer booking cancel an older one that is still loading
+let bookMaster = null;       // one volume control for every booked bell, so the slider works live
+export function applyVolume(){
+  if(bookMaster) bookMaster.gain.value = settings.volume;
+}
+// Is the audio clock running right now?
+export const audioHealthy = () => !!audioCtx && audioCtx.state === 'running';
+
+// Stop bells that are booked but have not started yet. A bell already ringing is left to ring out.
+export function cancelScheduled(){
+  bookToken++;
+  const now = audioCtx ? audioCtx.currentTime : 0;
+  booked.forEach(b=>{ if(b.when > now){ try{ b.src.stop(); }catch(e){} } });
+  booked = [];
+}
+
+// What to ring for a kind of bell: the recording, how many strikes, how loud. null if that bell is switched off.
+function bellPlan(kind){
+  if(kind === 'interval') return settings.intervalEnabled ? { id:'interval', count:1, gain:INTERVAL_GAIN } : null;
+  const on = kind==='start' ? settings.startEnabled : kind==='end' ? settings.endEnabled : kind==='segment' ? settings.segEnabled : false;
+  if(!on) return null;
+  const count = kind==='start' ? settings.startCount : kind==='end' ? settings.endCount : settings.segCount;
+  return { id: settings.bellSound, count: count || 1, gain: 0.9 };
+}
+
+// events: [{ at: clock time in ms (Date.now() style), kind: 'start'|'end'|'segment'|'interval' }]
+// Resolves to true if every bell is booked, false if the caller should ring them itself.
+export async function scheduleBells(events){
+  cancelScheduled();
+  const token = bookToken;
+  const plans = events.map(e=> ({ at: e.at, plan: bellPlan(e.kind) })).filter(e=> e.plan);
+  if(!plans.length) return true;                       // nothing to ring: nothing to book
+  try{ ensureAudio(); }catch(e){ return false; }
+  const ids = [...new Set(plans.map(p=> p.plan.id))];
+  const bufs = await Promise.all(ids.map(id=> buffers[id] || Promise.resolve(null)));
+  if(token !== bookToken) return false;                // a newer booking took over while loading
+  if(bufs.some(b=> !b)) return false;                  // a recording is missing: let the timer do it
+  if(audioCtx.state !== 'running'){ try{ await audioCtx.resume(); }catch(e){} }
+  if(token !== bookToken || audioCtx.state !== 'running') return false;
+  const byId = {}; ids.forEach((id, i)=>{ byId[id] = bufs[i]; });
+  const due = Date.now();
+  const future = plans.filter(p=> p.at > due);         // anything already due was rung by the timer while loading
+
+  if(!bookMaster){ bookMaster = audioCtx.createGain(); bookMaster.connect(audioCtx.destination); }
+  applyVolume();
+  const nowMs = Date.now(), base = audioCtx.currentTime;
+  future.forEach(({ at, plan })=>{
+    const t0 = base + Math.max(0.02, (at - nowMs) / 1000);
+    for(let i=0;i<plan.count;i++){
+      const src = audioCtx.createBufferSource();
+      src.buffer = byId[plan.id];
+      const g = audioCtx.createGain(); g.gain.value = plan.gain;
+      src.connect(g).connect(bookMaster);
+      const when = t0 + i * BELL_GAP;
+      src.start(when);
+      const rec = { src, when };
+      booked.push(rec);
+      src.onended = ()=>{ booked = booked.filter(x=> x !== rec); };
+    }
+  });
+  return true;
 }
 
 // kind: 'start' | 'end' | 'segment' use the chosen bell (count strikes); 'interval' is always the fixed higher bell.
@@ -101,8 +173,10 @@ function vibrate(kind){
 }
 
 // Ring (and/or vibrate for) a bell, respecting the Bell Settings switches.
-export function playBell(kind){
+// soundBooked: the bell's sound was already booked on the audio clock (scheduleBells), so only vibrate.
+export function playBell(kind, soundBooked){
   if(kind==='start' || kind==='end') vibrate(kind);   // independent of whether the bell sound itself is on
+  if(soundBooked) return;
   if(kind==='start' && !settings.startEnabled) return;
   if(kind==='end' && !settings.endEnabled) return;
   if(kind==='interval' && !settings.intervalEnabled) return;

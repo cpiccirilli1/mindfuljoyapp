@@ -28,6 +28,8 @@ export function cleanSegments(list){
 export function seqTotalSeconds(){ return seq.segments.reduce((t,sg)=> t + sg.minutes*60, 0); }
 // Cumulative end time (in seconds) of each segment.
 function segEnds(){ let t = 0; return seq.segments.map(sg=> (t += sg.minutes*60)); }
+// Seconds into the session at which each segment after the first begins (where the change bell rings).
+export function segBoundaries(){ return segEnds().slice(0, -1); }
 export function segIndexAt(elapsed){
   const ends = segEnds();
   for(let i=0;i<ends.length;i++){ if(elapsed < ends[i]) return i; }

@@ -2,11 +2,11 @@
 import { $ } from './dom.js';
 import { settings } from './state.js';
 import { fmt, announce, updateRing } from './display.js';
-import { ensureAudio, stopBells, playBell } from './audio.js';
+import { ensureAudio, stopBells, playBell, scheduleBells, cancelScheduled, audioHealthy } from './audio.js';
 import { acquireWake, releaseWake } from './wake.js';
 import { registerActivity, pauseOthers } from './activity.js';
-import { seq, isSeq, seqTotalSeconds, segIndexAt, spokenSeg, sessionLabel, renderSeq, renderSeqIdle } from './sequence.js';
-import { resetIntervals, checkIntervals } from './intervals.js';
+import { seq, isSeq, seqTotalSeconds, segIndexAt, segBoundaries, spokenSeg, sessionLabel, renderSeq, renderSeqIdle } from './sequence.js';
+import { resetIntervals, checkIntervals, triggerPoints } from './intervals.js';
 import { recordSession } from './history.js';
 
 // ----- Session length menu -----
@@ -31,6 +31,33 @@ const timeDisplay = $('timeDisplay');
 const phaseLabel = $('phaseLabel');
 const playBtn = $('playBtn');
 const resetBtn = $('resetBtn');
+
+// ----- Bells booked ahead on the audio clock (see audio.js) -----
+// While the audio clock carries the bells, the tick loop only vibrates and announces. If booking failed,
+// or the audio has been suspended (a locked phone), the tick loop rings them itself, late if need be.
+let bellsBooked = false;
+let bookRun = 0;
+const clockRings = () => bellsBooked && audioHealthy();
+
+// Every bell still to come, as clock times in milliseconds.
+function bellEvents(){
+  const now = Date.now();
+  // the clock time at which the session itself (not the get-ready countdown) is at zero seconds
+  const sessionStart = phase === 'prep' ? phaseStartTimestamp + phaseTotal*1000 : phaseStartTimestamp;
+  const ev = [];
+  if(phase === 'prep') ev.push({ at: sessionStart, kind: 'start' });
+  triggerPoints(totalSeconds).forEach(t=> ev.push({ at: sessionStart + t*1000, kind: 'interval' }));
+  if(isSeq()) segBoundaries().forEach(t=> ev.push({ at: sessionStart + t*1000, kind: 'segment' }));
+  ev.push({ at: sessionStart + totalSeconds*1000, kind: 'end' });
+  return ev.filter(e=> e.at > now);
+}
+function bookBells(){
+  const mine = ++bookRun;
+  bellsBooked = false;
+  if(!isRunning){ cancelScheduled(); return; }
+  scheduleBells(bellEvents()).then(ok=>{ if(mine === bookRun) bellsBooked = ok; }).catch(()=>{});
+}
+function unbookBells(){ bookRun++; bellsBooked = false; cancelScheduled(); }
 
 // ----- State -----
 let totalSeconds = Number(durationSelect.value) * 60;
@@ -106,22 +133,23 @@ function tick(){
       const idx = segIndexAt(elapsed);
       if(idx > seq.lastSeg){
         seq.lastSeg = idx;
-        playBell('segment');
+        playBell('segment', clockRings());
         announce(spokenSeg(idx));
       }
     }
-    checkIntervals(elapsed, totalSeconds);
+    checkIntervals(elapsed, totalSeconds, clockRings());
   }
 }
 
 function beginSession(){
+  const prepEnd = Math.min(Date.now(), phaseStartTimestamp + phaseTotal*1000);
   phase = 'session';
   phaseTotal = totalSeconds;
   phasePausedElapsed = 0;
-  phaseStartTimestamp = Date.now();
+  phaseStartTimestamp = prepEnd;   // exactly when the countdown finished, which is when the start bell was booked
   resetIntervals();
   seq.lastSeg = 0;
-  playBell('start');
+  playBell('start', clockRings());
   phaseLabel.textContent = sessionLabel(0);
   announce(isSeq() ? 'Session started. ' + spokenSeg(0) : 'Session started');
   renderSession(0);
@@ -167,11 +195,13 @@ function play(){
     announce('Resumed');
   }
   tickHandle = setInterval(tick, 200);
+  bookBells();
 }
 
 function pause(){
   releaseWake();
   isRunning = false;
+  unbookBells();
   phasePausedElapsed = (Date.now() - phaseStartTimestamp)/1000;
   stopTick();
   playBtn.innerHTML = '&#9654;';
@@ -184,7 +214,9 @@ function finish(){
   releaseWake();
   isRunning = false;
   stopTick();
-  playBell('end');
+  const viaClock = clockRings();
+  bellsBooked = false; bookRun++;   // the end bell is already booked: let it ring out
+  playBell('end', viaClock);
   playBtn.innerHTML = '&#9654;';
   setPlayLabel('Start');
   phaseLabel.textContent = 'Complete';
@@ -205,6 +237,7 @@ export function reset(){
   }
   releaseWake();
   stopBells();
+  bellsBooked = false; bookRun++;
   isRunning = false;
   stopTick();
   phase = 'idle';
@@ -229,6 +262,11 @@ export function syncLengthUI(){
   seqEditor.hidden = !isSeq();
   segStatus.hidden = !isSeq();
 }
+
+// Re-book the bells when the audio clock may have drifted from the real clock (the app came back to the
+// front) or when a bell setting changes while a session is running.
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible' && isRunning) bookBells(); });
+['change','click'].forEach(t=> $('panel').addEventListener(t, ()=>{ if(isRunning) setTimeout(bookBells, 0); }));
 
 registerActivity('main', { isRunning: ()=> isRunning, pause: ()=>{ if(isRunning) pause(); } });
 
