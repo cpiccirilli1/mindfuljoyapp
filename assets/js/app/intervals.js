@@ -23,7 +23,7 @@ export function getCustomTimes(){ return customTimes; }
 export function setCustomTimes(list){ customTimes = list; renderChips(); }
 
 // Seconds into the session at which an interval bell should ring.
-function triggerPoints(totalSeconds){
+export function triggerPoints(totalSeconds){
   const pts = [];
   if(!settings.intervalEnabled) return pts;
   if(settings.mode === 'regular'){
@@ -39,11 +39,12 @@ function triggerPoints(totalSeconds){
 }
 
 // Called on every tick of a running session: ring any bell whose time has come.
-export function checkIntervals(elapsed, totalSeconds){
+// soundBooked: the sound was already booked on the audio clock (see audio.js), so only announce it.
+export function checkIntervals(elapsed, totalSeconds, soundBooked){
   triggerPoints(totalSeconds).forEach(pt=>{
     if(!triggered.has(pt) && elapsed >= pt){
       triggered.add(pt);
-      playBell('interval');
+      playBell('interval', soundBooked);
       announce('Interval bell');
     }
   });

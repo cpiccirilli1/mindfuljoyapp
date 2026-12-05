@@ -2,7 +2,7 @@
 // (Interval bell controls are in intervals.js.)
 import { $ } from './dom.js';
 import { settings, store } from './state.js';
-import { BELL_OPTIONS, VIBRATE_OK, playSound, stopBells } from './audio.js';
+import { BELL_OPTIONS, VIBRATE_OK, playSound, stopBells, applyVolume } from './audio.js';
 
 const settingsBtn = $('settingsBtn');
 const closeBtn = $('closeBtn');
@@ -36,6 +36,7 @@ const volumeLabel = $('volumeLabel');
 volumeRange.addEventListener('input', ()=>{
   settings.volume = Number(volumeRange.value)/100;
   volumeLabel.textContent = volumeRange.value + '%';
+  applyVolume();   // bells already booked ahead follow the slider
 });
 volumeRange.addEventListener('change', ()=>{ if(store.ready) preview(); });
 $('previewBtn').addEventListener('click', preview);

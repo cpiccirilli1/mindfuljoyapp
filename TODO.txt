@@ -123,6 +123,40 @@ MONEY IDEAS (Nov 1-8 discussion, nothing built yet)
     AdSense stripped out via a build flag; donation link in the listing). A TWA is a poor fit.
     Google Play via PWABuilder is the easy store route ($25 once)
 
+CODE REVIEW (Dec 2 2026): suggestions, most valuable first
+----------------------------------------------------------
+Effectiveness
+[x] 1. (built Dec 3, main timer + sit/walk only; check on a real phone; Pomodoro and Count Up still ring from the page timer)
+       Bells on the audio clock: the start / interval / segment / end bells are rung by a 200 ms
+       timer in the page, which phones pause or throttle with the screen locked. Pre-schedule them
+       with Web Audio when a session starts (cancel on pause or reset, reschedule when bell settings
+       change). Needs a check on a real phone; iOS may still suspend audio when locked.
+[ ] 2. Resume after the app is killed: save the session's start time and length, and on reopen offer
+       "Session in progress, 8:12 left".
+[ ] 3. History safety: call navigator.storage.persist(); show "Last backup: never / N days ago" and an
+       Export button on the History page (Safari clears a site's data after about 7 days unused,
+       unless the site is installed).
+Efficiency
+[x] 4. (built Dec 3; the offline cache still saves all five in the background)
+       Load bell sounds on demand: the five mp3s (about 412 KB, two thirds of the first load) are
+       fetched and decoded at page load. Load only the chosen bell and the interval bell.
+[ ] 5. Debounce the settings save (about 300 ms): it now rewrites about 30 fields after every click,
+       tap and slider movement anywhere on the page.
+[ ] 6. Only redraw the timer when the displayed second changes (it redraws 5 times a second), and work
+       out the interval bell times once instead of on every tick.
+Quality of life and accessibility
+[x] 7. Contrast: dim grey text (#798577, about 3.5:1) and green links (#7a9a7e, 2.5 to 2.8:1) are below
+       the 4.5:1 minimum (WCAG AA) in the default light theme. Darken them; check every theme.
+[ ] 8. Landmarks: add <main> on the info pages and a visually hidden h1 on the home page.
+[ ] 9. "Test sound" button in Bell Settings.
+[ ] 10. Check that the last session length is remembered.
+Code health
+[ ] 11. One shared list of saved settings (it is written out in storage.js save, storage.js load and
+        history-store.js SETTING_KEYS, so a new setting can be missed in one).
+[ ] 12. Remove duplicates: ensureAudio / ensureCtx in audio.js, and the play button icon set in four
+        places in timer.js.
+[ ] 13. Tests for the timer, interval and sit + walk calculations; save the Playwright checks as tests.
+
 LEARNING JAVASCRIPT
 -------------------
 [~] Move timer logic into small functions and add a few tests
