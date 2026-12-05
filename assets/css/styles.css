@@ -474,6 +474,11 @@
   .consent-open .to-top{ visibility:hidden; }
 
   /* ---------- Sit / walk sequence ---------- */
+  .resume-bar{ display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 10px; margin:0 auto 16px; padding:10px 14px; max-width:360px; border:1px solid var(--border); border-radius:12px; background:var(--surface); font-size:.9rem; color:var(--text); }
+  .resume-bar span{ flex:1 0 100%; text-align:center; }
+  .resume-bar[hidden]{ display:none; }
+  .resume-bar button{ font:inherit; font-size:.85rem; padding:5px 14px; border-radius:999px; cursor:pointer; border:1px solid var(--border); background:transparent; color:var(--text-dim); }
+  .resume-bar .resume-go{ background:var(--accent-text, var(--accent)); border-color:transparent; color:var(--bg); font-weight:600; }
   .seg-status{ font-size:.8rem; color:var(--text-dim); text-align:center; margin:-8px 0 20px; max-width:340px; line-height:1.5; }
   .seg-status[hidden], .seq[hidden]{ display:none; }
   .seq{

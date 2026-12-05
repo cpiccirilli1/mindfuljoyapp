@@ -22,6 +22,11 @@ export function resetIntervals(){ triggered.clear(); }
 export function getCustomTimes(){ return customTimes; }
 export function setCustomTimes(list){ customTimes = list; renderChips(); }
 
+// A session was picked up part-way through: count the bells before this moment as already rung.
+export function skipIntervalsBefore(elapsed, totalSeconds){
+  triggerPoints(totalSeconds).forEach(pt=>{ if(pt <= elapsed) triggered.add(pt); });
+}
+
 // Seconds into the session at which an interval bell should ring.
 export function triggerPoints(totalSeconds){
   const pts = [];

@@ -131,7 +131,8 @@ Effectiveness
        timer in the page, which phones pause or throttle with the screen locked. Pre-schedule them
        with Web Audio when a session starts (cancel on pause or reset, reschedule when bell settings
        change). Needs a check on a real phone; iOS may still suspend audio when locked.
-[ ] 2. Resume after the app is killed: save the session's start time and length, and on reopen offer
+[x] 2. (built Dec 5; main timer + sit/walk; an unfinished session is offered, not resumed automatically)
+       Resume after the app is killed: save the session's start time and length, and on reopen offer
        "Session in progress, 8:12 left".
 [ ] 3. History safety: call navigator.storage.persist(); show "Last backup: never / N days ago" and an
        Export button on the History page (Safari clears a site's data after about 7 days unused,
