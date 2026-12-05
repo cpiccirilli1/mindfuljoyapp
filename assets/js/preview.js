@@ -19,7 +19,7 @@
   st.textContent =
     '.preview-tag{position:fixed;top:3px;left:50%;transform:translateX(-50%);z-index:60;' +
     'padding:1px 10px;border-radius:999px;font:600 .62rem/1.5 Inter,system-ui,sans-serif;letter-spacing:.06em;' +
-    'text-transform:uppercase;color:var(--bg);background:var(--accent);opacity:.92;pointer-events:none;white-space:nowrap}';
+    'text-transform:uppercase;color:var(--bg);background:var(--accent-text,var(--accent));opacity:.95;pointer-events:none;white-space:nowrap}';
   document.head.appendChild(st);
   (document.body || document.documentElement).appendChild(tag);
 })();
