@@ -143,7 +143,7 @@ Efficiency
        fetched and decoded at page load. Load only the chosen bell and the interval bell.
 [x] 5. (built Dec 6) Debounce the settings save (about 300 ms): it now rewrites about 30 fields after every click,
        tap and slider movement anywhere on the page.
-[ ] 6. Only redraw the timer when the displayed second changes (it redraws 5 times a second), and work
+[x] 6. (built Dec 6) Only redraw the timer when the displayed second changes (it redraws 5 times a second), and work
        out the interval bell times once instead of on every tick.
 Quality of life and accessibility
 [x] 7. Contrast: dim grey text (#798577, about 3.5:1) and green links (#7a9a7e, 2.5 to 2.8:1) are below

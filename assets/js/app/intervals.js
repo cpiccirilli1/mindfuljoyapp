@@ -28,19 +28,26 @@ export function skipIntervalsBefore(elapsed, totalSeconds){
 }
 
 // Seconds into the session at which an interval bell should ring.
+// Worked out once and remembered until a setting or the session length changes (the tick loop asks 5 times a second).
+let cachedKey = null, cachedPts = [];
 export function triggerPoints(totalSeconds){
+  const key = [settings.intervalEnabled, settings.mode, intervalEvery.value, customTimes.join(','), totalSeconds].join('|');
+  if(key === cachedKey) return cachedPts;
   const pts = [];
-  if(!settings.intervalEnabled) return pts;
-  if(settings.mode === 'regular'){
-    const step = Number(intervalEvery.value) * 60;
-    for(let t=step; t<totalSeconds; t+=step) pts.push(t);
-  } else {
-    customTimes.forEach(m=>{
-      const t = m*60;
-      if(t>0 && t<totalSeconds) pts.push(t);
-    });
+  if(settings.intervalEnabled){
+    if(settings.mode === 'regular'){
+      const step = Number(intervalEvery.value) * 60;
+      for(let t=step; t<totalSeconds; t+=step) pts.push(t);
+    } else {
+      customTimes.forEach(m=>{
+        const t = m*60;
+        if(t>0 && t<totalSeconds) pts.push(t);
+      });
+    }
   }
-  return pts.sort((a,b)=>a-b);
+  cachedKey = key;
+  cachedPts = pts.sort((a,b)=>a-b);
+  return cachedPts;
 }
 
 // Called on every tick of a running session: ring any bell whose time has come.

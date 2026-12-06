@@ -171,6 +171,10 @@ function stopTick(){
   if(tickHandle){ clearInterval(tickHandle); tickHandle = null; }
 }
 
+// The tick loop runs 5 times a second, but the clock only changes once a second: redraw only when it does.
+// (Set to null wherever the screen is changed by something else, so the next tick draws.)
+let drawnKey = null;
+
 function tick(){
   const elapsed = (Date.now() - phaseStartTimestamp)/1000;
   const remaining = phaseTotal - elapsed;
@@ -180,11 +184,14 @@ function tick(){
     finish();
     return;
   }
-  if(phase === 'prep'){ render(remaining); }
+  const key = phase + Math.round(remaining);
+  const redraw = key !== drawnKey;
+  drawnKey = key;
+  if(phase === 'prep'){ if(redraw) render(remaining); }
   else {
-    render(remaining);
+    if(redraw) render(remaining);
     if(isSeq()){
-      renderSeq(elapsed);
+      if(redraw) renderSeq(elapsed);
       const idx = segIndexAt(elapsed);
       if(idx > seq.lastSeg){
         seq.lastSeg = idx;
@@ -197,6 +204,7 @@ function tick(){
 }
 
 function beginSession(){
+  drawnKey = null;
   const prepEnd = Math.min(Date.now(), phaseStartTimestamp + phaseTotal*1000);
   phase = 'session';
   phaseTotal = totalSeconds;
@@ -218,6 +226,7 @@ function setPlayLabel(name){
 }
 
 function play(){
+  drawnKey = null;
   pauseOthers('main');
   ensureAudio();
   acquireWake();
@@ -269,6 +278,7 @@ function pause(){
 }
 
 function finish(){
+  drawnKey = null;
   clearSession();
   releaseWake();
   isRunning = false;
@@ -289,6 +299,7 @@ function finish(){
 }
 
 export function reset(){
+  drawnKey = null;
   // Ending a session early still counts for the time actually sat (history ignores anything under a minute).
   if(phase === 'session'){
     const elapsed = isRunning ? (Date.now() - phaseStartTimestamp)/1000 : phasePausedElapsed;
