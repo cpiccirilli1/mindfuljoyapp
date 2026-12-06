@@ -134,7 +134,7 @@ Effectiveness
 [x] 2. (built Dec 5; main timer + sit/walk; an unfinished session is offered, not resumed automatically)
        Resume after the app is killed: save the session's start time and length, and on reopen offer
        "Session in progress, 8:12 left".
-[ ] 3. History safety: call navigator.storage.persist(); show "Last backup: never / N days ago" and an
+[x] 3. (built Dec 6) History safety: call navigator.storage.persist(); show "Last backup: never / N days ago" and an
        Export button on the History page (Safari clears a site's data after about 7 days unused,
        unless the site is installed).
 Efficiency

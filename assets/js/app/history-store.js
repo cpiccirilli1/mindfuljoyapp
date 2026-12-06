@@ -235,3 +235,14 @@ export function parseImport(text, nowSec = Math.floor(Date.now() / 1000)){
   const sessions = cleanSessions(data.sessions, nowSec);
   return { sessions, settings: cleanSettings(data.settings), skipped: data.sessions.length - sessions.length };
 }
+
+// "never", "today", "yesterday" or "N days ago" for the History page's backup line.
+// Only the calendar day counts, so a backup at 11pm reads "yesterday" the next morning.
+export function backupAge(lastMs, now = new Date()){
+  if(!lastMs || !(lastMs > 0)) return 'never';
+  const a = new Date(lastMs), b = new Date(now);
+  const days = Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
+  if(days <= 0) return 'today';
+  if(days === 1) return 'yesterday';
+  return days + ' days ago';
+}

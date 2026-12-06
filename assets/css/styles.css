@@ -663,6 +663,11 @@ html.pride .tomato-bg{ --accent:#e5484d; }
   .hist-card{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 12px 10px; margin-bottom:12px; }
   .hist-card h3{ font-size:.8rem; font-weight:600; margin:0 0 8px; display:flex; justify-content:space-between; }
   .hist-card h3 span{ font-weight:400; color:var(--text-dim); }
+  .hist-backup-line{ margin:0 0 4px; font-size:.9rem; }
+  .hist-backup-note{ margin:0 0 10px; font-size:.78rem; line-height:1.5; color:var(--text-dim); }
+  .hist-export{ font:inherit; font-size:.85rem; padding:6px 16px; border-radius:999px; cursor:pointer; border:1px solid var(--border); background:transparent; color:var(--text); }
+  .hist-export:hover{ border-color:var(--accent); }
+  .hist-backup .data-status{ margin:8px 0 0; font-size:.78rem; color:var(--text-dim); }
   .hist-grid{ stroke:var(--border); stroke-width:1; }
   .hist-axis{ font-size:9.5px; fill:var(--text-dim); }
   .hist-axis.day{ font-size:10px; text-anchor:middle; }
