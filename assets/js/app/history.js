@@ -6,13 +6,14 @@
 //   'mj:show-history'     the History tab was opened
 import { $ } from './dom.js';
 import * as H from './history-store.js';
+import { lastBackup, downloadBackup, keepData } from './backup.js';
 
 const changed = () => document.dispatchEvent(new Event('mj:history-changed'));
 
 // Called by the timer and the breathing pacer when a session ends.
 export function recordSession(kind, seconds){
   const s = H.addSession(kind, seconds);
-  if(s) changed();
+  if(s){ changed(); keepData(); }
   return s;
 }
 
@@ -98,6 +99,20 @@ function recentHTML(sessions, now){
   return '<div class="hist-card"><h3>Recent</h3><ol class="hist-recent">' + rows + '</ol></div>';
 }
 
+// ----- Backup line: when the history was last saved to a file -----
+function backupHTML(sessions, now){
+  const last = lastBackup();
+  const age = H.backupAge(last, now);
+  const stale = !last || (now - last) > 30 * 86400000;
+  return '<div class="hist-card hist-backup"><h3>Backup</h3>'
+    + '<p class="hist-backup-line">Last backup: <b>' + age + '</b></p>'
+    + '<p class="hist-backup-note">' + (stale
+        ? 'Your history lives only in this browser, and some browsers clear a site\u2019s data after a few weeks unused. A backup file keeps it safe.'
+        : 'Your history lives only in this browser. A fresh backup after a few more sessions keeps it safe.') + '</p>'
+    + '<button type="button" class="hist-export" id="histExport">Export backup</button>'
+    + '<p class="data-status" id="histExportStatus" role="status"></p></div>';
+}
+
 function render(){
   const sessions = H.loadSessions(), now = new Date();
   if(!sessions.length){
@@ -107,9 +122,21 @@ function render(){
     clearBtn.hidden = true;
     return;
   }
-  body.innerHTML = tilesHTML(sessions, now) + barsHTML(sessions, now) + gridHTML(sessions, now) + recentHTML(sessions, now);
+  body.innerHTML = tilesHTML(sessions, now) + barsHTML(sessions, now) + gridHTML(sessions, now) + recentHTML(sessions, now) + backupHTML(sessions, now);
   clearBtn.hidden = false;
+  keepData();
 }
+
+body.addEventListener('click', e=>{
+  if(!e.target.closest('#histExport')) return;
+  const done = downloadBackup(true);
+  const st = $('histExportStatus');
+  if(st) st.textContent = done ? 'Saved a backup file with ' + plural(done.sessions, 'session') + '.' : 'Nothing to back up yet.';
+});
+document.addEventListener('mj:backup-made', ()=>{
+  const line = body.querySelector('.hist-backup-line b');
+  if(line) line.textContent = H.backupAge(lastBackup(), new Date());
+});
 
 clearBtn.addEventListener('click', ()=>{
   if(!confirm('Clear all of your history on this device? This cannot be undone. (Export first if you want a copy.)')) return;

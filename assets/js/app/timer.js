@@ -6,7 +6,7 @@ import { ensureAudio, stopBells, playBell, scheduleBells, cancelScheduled, audio
 import { acquireWake, releaseWake } from './wake.js';
 import { registerActivity, pauseOthers } from './activity.js';
 import { seq, isSeq, seqTotalSeconds, segIndexAt, segBoundaries, spokenSeg, sessionLabel, renderSeq, renderSeqIdle } from './sequence.js';
-import { resetIntervals, checkIntervals, triggerPoints } from './intervals.js';
+import { resetIntervals, checkIntervals, triggerPoints, skipIntervalsBefore } from './intervals.js';
 import { recordSession } from './history.js';
 
 // ----- Session length menu -----
@@ -72,6 +72,61 @@ $('prepSelect').addEventListener('change', e=>{ settings.prepSeconds = Number(e.
 
 export const isIdle = () => phase === 'idle';
 
+// ----- Remember the session, in case the app is closed or killed mid-sit -----
+// Written when a session starts, pauses or resumes; removed when it ends or is reset. On the next visit
+// resume.js offers to carry on (see peekSession / resumeSession below).
+const SESSION_KEY = 'mj.session.v1';
+function saveSession(){
+  try{
+    if(phase !== 'session'){ localStorage.removeItem(SESSION_KEY); return; }
+    localStorage.setItem(SESSION_KEY, JSON.stringify({
+      kind: isSeq() ? 'seq' : 'timer', dur: durationSelect.value, custom: customLenInput.value,
+      total: totalSeconds, running: isRunning,
+      start: phaseStartTimestamp,          // clock time (ms) at which the session was at zero seconds
+      elapsed: phasePausedElapsed,         // seconds sat so far, used while paused
+      savedAt: Date.now()
+    }));
+  }catch(e){}
+}
+function clearSession(){ try{ localStorage.removeItem(SESSION_KEY); }catch(e){} }
+
+// The saved session, if one is still worth offering: { running, remaining, rec }. Otherwise null.
+export function peekSession(){
+  let rec = null;
+  try{ rec = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); }catch(e){ rec = null; }
+  if(!rec || typeof rec !== 'object' || !(rec.total > 0)){ return null; }
+  const elapsed = rec.running ? (Date.now() - rec.start)/1000 : rec.elapsed;
+  const remaining = rec.total - elapsed;
+  // finished while the app was closed, or left paused for over 12 hours: nothing to resume
+  if(!(elapsed >= 0) || remaining <= 1 || (!rec.running && Date.now() - (rec.savedAt || 0) > 12*3600*1000)){ clearSession(); return null; }
+  return { running: !!rec.running, remaining, rec };
+}
+export function discardSession(){ clearSession(); }
+
+// Carry on from a saved session, as if the app had never closed. Returns false if it can't be restored.
+export function resumeSession(rec){
+  if(phase !== 'idle') return false;
+  const opt = [].some.call(durationSelect.options, o=> o.value === String(rec.dur));
+  if(!opt) { clearSession(); return false; }
+  durationSelect.value = rec.dur;
+  if(rec.dur === 'custom') customLenInput.value = rec.custom;
+  syncLengthUI();
+  readLength();
+  if(isSeq() && seqTotalSeconds() !== rec.total){ clearSession(); return false; }
+  totalSeconds = rec.total;
+  const elapsed = rec.running ? (Date.now() - rec.start)/1000 : rec.elapsed;
+  if(elapsed >= totalSeconds){ clearSession(); return false; }
+  phase = 'session';
+  phaseTotal = totalSeconds;
+  phasePausedElapsed = elapsed;
+  resetIntervals();
+  skipIntervalsBefore(elapsed, totalSeconds);   // bells already past stay silent
+  seq.lastSeg = isSeq() ? segIndexAt(elapsed) : 0;
+  renderSession(elapsed);
+  play();   // the "resume from pause" path: carries on from phasePausedElapsed
+  return true;
+}
+
 function render(remaining){
   timeDisplay.textContent = fmt(remaining);
   updateRing(remaining, phaseTotal);
@@ -116,6 +171,10 @@ function stopTick(){
   if(tickHandle){ clearInterval(tickHandle); tickHandle = null; }
 }
 
+// The tick loop runs 5 times a second, but the clock only changes once a second: redraw only when it does.
+// (Set to null wherever the screen is changed by something else, so the next tick draws.)
+let drawnKey = null;
+
 function tick(){
   const elapsed = (Date.now() - phaseStartTimestamp)/1000;
   const remaining = phaseTotal - elapsed;
@@ -125,11 +184,14 @@ function tick(){
     finish();
     return;
   }
-  if(phase === 'prep'){ render(remaining); }
+  const key = phase + Math.round(remaining);
+  const redraw = key !== drawnKey;
+  drawnKey = key;
+  if(phase === 'prep'){ if(redraw) render(remaining); }
   else {
-    render(remaining);
+    if(redraw) render(remaining);
     if(isSeq()){
-      renderSeq(elapsed);
+      if(redraw) renderSeq(elapsed);
       const idx = segIndexAt(elapsed);
       if(idx > seq.lastSeg){
         seq.lastSeg = idx;
@@ -142,6 +204,7 @@ function tick(){
 }
 
 function beginSession(){
+  drawnKey = null;
   const prepEnd = Math.min(Date.now(), phaseStartTimestamp + phaseTotal*1000);
   phase = 'session';
   phaseTotal = totalSeconds;
@@ -153,6 +216,7 @@ function beginSession(){
   phaseLabel.textContent = sessionLabel(0);
   announce(isSeq() ? 'Session started. ' + spokenSeg(0) : 'Session started');
   renderSession(0);
+  saveSession();
 }
 
 // The Play button's name (for screen readers) and its tooltip change with the state.
@@ -162,6 +226,7 @@ function setPlayLabel(name){
 }
 
 function play(){
+  drawnKey = null;
   pauseOthers('main');
   ensureAudio();
   acquireWake();
@@ -196,6 +261,7 @@ function play(){
   }
   tickHandle = setInterval(tick, 200);
   bookBells();
+  saveSession();
 }
 
 function pause(){
@@ -208,9 +274,12 @@ function pause(){
   setPlayLabel('Resume');
   phaseLabel.textContent = 'Paused';
   announce('Paused');
+  saveSession();
 }
 
 function finish(){
+  drawnKey = null;
+  clearSession();
   releaseWake();
   isRunning = false;
   stopTick();
@@ -230,11 +299,13 @@ function finish(){
 }
 
 export function reset(){
+  drawnKey = null;
   // Ending a session early still counts for the time actually sat (history ignores anything under a minute).
   if(phase === 'session'){
     const elapsed = isRunning ? (Date.now() - phaseStartTimestamp)/1000 : phasePausedElapsed;
     recordSession(isSeq() ? 'seq' : 'timer', Math.min(elapsed, totalSeconds));
   }
+  clearSession();
   releaseWake();
   stopBells();
   bellsBooked = false; bookRun++;

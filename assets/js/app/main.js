@@ -13,4 +13,5 @@ import './history.js';     // session history and the History page
 import './theme-menu.js';
 import './sequence-editor.js'; // sit + walk editor
 import './shortcuts.js';
+import './resume.js';      // offer to carry on a session that was cut off
 import './storage.js';         // keep last

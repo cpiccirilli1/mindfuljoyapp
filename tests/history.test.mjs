@@ -128,3 +128,11 @@ test('the formatter reads naturally', () => {
   assert.equal(H.formatDuration(155 * 60), '2h 35m');
   assert.equal(H.formatDuration(120 * 60), '2h');
 });
+
+test('backup age reads naturally', () => {
+  const now = new Date(2026, 11, 5, 9, 0);
+  assert.equal(H.backupAge(0, now), 'never');
+  assert.equal(H.backupAge(new Date(2026, 11, 5, 1, 0).getTime(), now), 'today');
+  assert.equal(H.backupAge(new Date(2026, 11, 4, 23, 30).getTime(), now), 'yesterday');
+  assert.equal(H.backupAge(new Date(2026, 10, 25, 12, 0).getTime(), now), '10 days ago');
+});

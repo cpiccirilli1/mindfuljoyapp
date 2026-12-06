@@ -5,6 +5,7 @@
 // browser, and Import reads a file you pick. Importing adds to the history you have and never makes
 // duplicates (every session has its own id).
 import * as H from './history-store.js';
+import { downloadBackup, readSettings } from './backup.js';
 
 const pop = document.getElementById('themePop');
 if(pop){
@@ -25,23 +26,11 @@ if(pop){
   const say = (msg, isError) => { status.textContent = msg; status.classList.toggle('err', !!isError); };
   const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 
-  function readSettings(){
-    try{ return JSON.parse(localStorage.getItem(H.SETTINGS_KEY) || 'null'); }catch(e){ return null; }
-  }
-
   // ----- Export: build the file and hand it to the browser as a download -----
   sec.querySelector('#dataExport').addEventListener('click', ()=>{
-    const sessions = H.loadSessions();
-    const settings = includeSettings.checked ? readSettings() : null;
-    const file = H.buildExport(sessions, settings);
-    if(!sessions.length && !file.settings){ say('Nothing to export yet. Finish a session first.'); return; }
-    const blob = new Blob([JSON.stringify(file, null, 1)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = H.exportFileName();
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=> URL.revokeObjectURL(url), 2000);
-    say('Exported ' + plural(sessions.length, 'session') + (file.settings ? ' and your settings' : '') + '.');
+    const done = downloadBackup(includeSettings.checked);
+    if(!done){ say('Nothing to export yet. Finish a session first.'); return; }
+    say('Exported ' + plural(done.sessions, 'session') + (done.settings ? ' and your settings' : '') + '.');
   });
 
   // ----- Import: read the file, check it, then add it -----

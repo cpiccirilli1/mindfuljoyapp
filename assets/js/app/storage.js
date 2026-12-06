@@ -72,4 +72,11 @@ function loadSettings(){
   store.ready = true;
 }
 loadSettings();
-['change','input','click'].forEach(t=> document.addEventListener(t, ()=>{ setTimeout(saveSettings, 0); }));
+// Saving rewrites about 30 fields, and every click, tap and slider movement asks for it. So wait until things
+// go quiet for 300 ms and save once. The page saves straight away if it is hidden or closed first.
+let saveTimer = null;
+function saveSoon(){ clearTimeout(saveTimer); saveTimer = setTimeout(()=>{ saveTimer = null; saveSettings(); }, 300); }
+function saveNow(){ if(saveTimer === null) return; clearTimeout(saveTimer); saveTimer = null; saveSettings(); }
+['change','input','click'].forEach(t=> document.addEventListener(t, saveSoon));
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'hidden') saveNow(); });
+window.addEventListener('pagehide', saveNow);

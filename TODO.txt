@@ -131,18 +131,19 @@ Effectiveness
        timer in the page, which phones pause or throttle with the screen locked. Pre-schedule them
        with Web Audio when a session starts (cancel on pause or reset, reschedule when bell settings
        change). Needs a check on a real phone; iOS may still suspend audio when locked.
-[ ] 2. Resume after the app is killed: save the session's start time and length, and on reopen offer
+[x] 2. (built Dec 5; main timer + sit/walk; an unfinished session is offered, not resumed automatically)
+       Resume after the app is killed: save the session's start time and length, and on reopen offer
        "Session in progress, 8:12 left".
-[ ] 3. History safety: call navigator.storage.persist(); show "Last backup: never / N days ago" and an
+[x] 3. (built Dec 6) History safety: call navigator.storage.persist(); show "Last backup: never / N days ago" and an
        Export button on the History page (Safari clears a site's data after about 7 days unused,
        unless the site is installed).
 Efficiency
 [x] 4. (built Dec 3; the offline cache still saves all five in the background)
        Load bell sounds on demand: the five mp3s (about 412 KB, two thirds of the first load) are
        fetched and decoded at page load. Load only the chosen bell and the interval bell.
-[ ] 5. Debounce the settings save (about 300 ms): it now rewrites about 30 fields after every click,
+[x] 5. (built Dec 6) Debounce the settings save (about 300 ms): it now rewrites about 30 fields after every click,
        tap and slider movement anywhere on the page.
-[ ] 6. Only redraw the timer when the displayed second changes (it redraws 5 times a second), and work
+[x] 6. (built Dec 6) Only redraw the timer when the displayed second changes (it redraws 5 times a second), and work
        out the interval bell times once instead of on every tick.
 Quality of life and accessibility
 [x] 7. Contrast: dim grey text (#798577, about 3.5:1) and green links (#7a9a7e, 2.5 to 2.8:1) are below
