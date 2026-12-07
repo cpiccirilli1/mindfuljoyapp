@@ -85,7 +85,8 @@
   }
   .tab-btn.active{ border-color:var(--accent); color:var(--text); background:var(--accent-soft); }
 
-  main, .tab-panel{ width:100%; max-width:420px; display:none; flex-direction:column; align-items:center; }
+  #appMain{ width:100%; display:flex; flex-direction:column; align-items:center; }
+  .tab-panel{ width:100%; max-width:420px; display:none; flex-direction:column; align-items:center; }
   .tab-panel.active{ display:flex; }
 
   .breath-wrap{ position:relative; width:min(70vw,260px); height:min(70vw,260px); margin:12px 0 28px; display:flex; align-items:center; justify-content:center; }

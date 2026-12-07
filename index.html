@@ -62,7 +62,7 @@
 <body>
 <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-<div class="topbar">
+<header class="topbar">
   <div class="mark"><a href="index.html"><span>Mindful Joy</span><img class="mark-logo" src="assets/icons/icon.svg" alt="" width="30" height="30"></a></div>
   <div class="top-actions">
     <div class="theme-menu" id="themeMenu">
@@ -74,7 +74,7 @@
     </div>
     <a class="donate-btn" id="donateBtn" href="https://ko-fi.com/cpiccirilli" target="_blank" rel="noopener">Donations</a>
   </div>
-</div>
+</header>
 
 <nav class="tabs" aria-label="Tools">
   <button class="tab-btn active" id="tabBtnTimer" data-tab="timer" aria-pressed="true">Timer</button>
@@ -94,7 +94,10 @@
   </div>
 </nav>
 
-<main class="tab-panel active" id="panel-timer">
+<main id="appMain">
+<h1 class="sr-only">Mindful Joy: a free meditation timer</h1>
+
+<section class="tab-panel active" id="panel-timer">
   <div class="resume-bar" id="resumeBar" role="status" hidden>
     <span id="resumeMsg"></span>
     <button type="button" class="resume-go" id="resumeGo">Resume</button>
@@ -170,7 +173,7 @@
     </div>
     <p class="seq-msg" id="seqMsg" role="status"></p>
   </fieldset>
-</main>
+</section>
 
 <section class="tab-panel" id="panel-breathe">
   <div class="duration-row">
@@ -317,6 +320,7 @@
   <div class="reflect-card"><p id="reflectText">Tap below for a reflection prompt.</p></div>
   <button class="reflect-btn" id="reflectBtn">New prompt</button>
 </section>
+</main>
 
 <!-- ===== ADSENSE AD SLOT 1 (all tools): place an ad unit here, below the Timer / Breathe / Reflect tools and above the footer.
      Keep ads well clear of the play, pause and reset buttons so they are never tapped by accident (AdSense policy). ===== -->
