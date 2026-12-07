@@ -8,6 +8,7 @@
   var PAGES = [
     { href: 'index.html',   label: 'Timer' },
     { href: 'articles.html', label: 'Articles' },
+    { href: 'blog.html',   label: 'Blog' },
     { href: 'about.html',   label: 'About' },
     { href: 'privacy.html', label: 'Privacy Policy' },
     { href: 'terms.html',   label: 'Terms of Service' }
