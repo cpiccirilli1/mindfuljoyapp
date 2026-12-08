@@ -151,7 +151,7 @@ Quality of life and accessibility
 [x] 8. (built Dec 6) Landmarks: add <main> on the info pages and a visually hidden h1 on the home page.
 [x] 9. (Dec 8) "Test sound" button in Bell Settings. A Preview button for the start/end bell already
        existed; added "Preview interval bell", the one sound that could not be heard before a session.
-[ ] 10. Check that the last session length is remembered.
+[x] 10. (checked Dec 8, no change needed) Check that the last session length is remembered.
 Code health
 [ ] 11. One shared list of saved settings (it is written out in storage.js save, storage.js load and
         history-store.js SETTING_KEYS, so a new setting can be missed in one).
