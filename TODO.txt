@@ -155,7 +155,7 @@ Quality of life and accessibility
 Code health
 [x] 11. (built Dec 8: assets/js/app/settings-schema.js; a new setting is one line there plus the control's id) One shared list of saved settings (it is written out in storage.js save, storage.js load and
         history-store.js SETTING_KEYS, so a new setting can be missed in one).
-[ ] 12. Remove duplicates: ensureAudio / ensureCtx in audio.js, and the play button icon set in four
+[x] 12. (built Dec 8; ensureCtx no longer existed, the audio resume code was the duplicate; play icon now setPlayIcon in dom.js, used by all 5 timers) Remove duplicates: ensureAudio / ensureCtx in audio.js, and the play button icon set in four
         places in timer.js.
 [ ] 13. Tests for the timer, interval and sit + walk calculations; save the Playwright checks as tests.
 

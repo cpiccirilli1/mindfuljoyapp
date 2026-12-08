@@ -1,5 +1,5 @@
 // Main meditation timer: session length, the tick loop, play / pause / reset.
-import { $ } from './dom.js';
+import { $, setPlayIcon } from './dom.js';
 import { settings } from './state.js';
 import { fmt, announce, updateRing } from './display.js';
 import { ensureAudio, stopBells, playBell, scheduleBells, cancelScheduled, audioHealthy } from './audio.js';
@@ -232,7 +232,7 @@ function play(){
   acquireWake();
   if(phase === 'idle') readLength();
   setLengthLocked(true);
-  playBtn.innerHTML = '&#10074;&#10074;';
+  setPlayIcon(playBtn, true);
   setPlayLabel('Pause');
   isRunning = true;
 
@@ -270,7 +270,7 @@ function pause(){
   unbookBells();
   phasePausedElapsed = (Date.now() - phaseStartTimestamp)/1000;
   stopTick();
-  playBtn.innerHTML = '&#9654;';
+  setPlayIcon(playBtn, false);
   setPlayLabel('Resume');
   phaseLabel.textContent = 'Paused';
   announce('Paused');
@@ -286,7 +286,7 @@ function finish(){
   const viaClock = clockRings();
   bellsBooked = false; bookRun++;   // the end bell is already booked: let it ring out
   playBell('end', viaClock);
-  playBtn.innerHTML = '&#9654;';
+  setPlayIcon(playBtn, false);
   setPlayLabel('Start');
   phaseLabel.textContent = 'Complete';
   announce('Session complete');
@@ -317,7 +317,7 @@ export function reset(){
   seq.lastSeg = 0;
   readLength();
   renderIdle();
-  playBtn.innerHTML = '&#9654;';
+  setPlayIcon(playBtn, false);
   setPlayLabel('Start');
   phaseLabel.textContent = 'Ready';
   announce('Timer reset');

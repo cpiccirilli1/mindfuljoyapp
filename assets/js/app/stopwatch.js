@@ -1,5 +1,5 @@
 // Stopwatch (More menu): hundredths of a second, with laps.
-import { $ } from './dom.js';
+import { $, setPlayIcon } from './dom.js';
 import { announce, initRing, setRing } from './display.js';
 import { acquireWake } from './wake.js';
 import { registerActivity, pauseOthers, maybeRelease, updateLive } from './activity.js';
@@ -23,7 +23,7 @@ function swRender(){
   swEl.phase.textContent = swRunning ? 'Running' : (swElapsed > 0 ? 'Paused' : 'Ready');
 }
 function swButtons(){
-  swEl.play.innerHTML = swRunning ? '&#10074;&#10074;' : '&#9654;';
+  setPlayIcon(swEl.play, swRunning);
   swEl.play.setAttribute('aria-label', swRunning ? 'Pause Stopwatch' : (swElapsed > 0 ? 'Resume Stopwatch' : 'Start Stopwatch'));
   swEl.lap.disabled = !swRunning || swLaps.length >= SW_MAX_LAPS;
   updateLive();
