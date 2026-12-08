@@ -74,6 +74,15 @@ def main():
         check('the ring sweeps smoothly (many positions per second)', steps >= 20, steps)
         pg.click('#playBtn'); pg.click('#resetBtn')
 
+        # 3c. The ring stays full during the get-ready countdown, then starts to move
+        set_value(pg, '#prepSelect', '3')
+        off = lambda: pg.evaluate("document.getElementById('ringProgress').style.strokeDashoffset")
+        pg.click('#playBtn'); pg.wait_for_timeout(1200)
+        in_prep = pg.inner_text('#phaseLabel').startswith('Starting') and float(off()) == 0
+        pg.wait_for_timeout(3000)
+        check('ring stays full during the preparation delay, then moves', in_prep and float(off()) > 0, (in_prep, off()))
+        pg.click('#playBtn'); pg.click('#resetBtn'); set_value(pg, '#prepSelect', '0')
+
         # 4. A cut-off session is offered again, and Resume carries on from the right time
         pg.click('#playBtn'); pg.wait_for_timeout(1500)
         page2 = ctx.new_page(); page2.goto(base + '/index.html'); page2.wait_for_timeout(500)
