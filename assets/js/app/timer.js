@@ -126,7 +126,8 @@ export function resumeSession(rec){
 
 function render(remaining){
   timeDisplay.textContent = fmt(remaining);
-  updateRing(remaining, phaseTotal);
+  // the get-ready countdown only counts down the clock; the ring stays full until the session itself begins
+  updateRing(phase === 'prep' ? phaseTotal : remaining, phaseTotal);
 }
 
 // ----- Timer control -----
@@ -178,6 +179,8 @@ function drawRing(){
   if(phase === 'session' && isSeq()){
     const sp = segProgress(elapsed);
     updateRing(sp.remaining, sp.total);
+  } else if(phase === 'prep'){
+    updateRing(phaseTotal, phaseTotal);   // stays full during the get-ready countdown
   } else {
     updateRing(Math.max(0, phaseTotal - elapsed), phaseTotal);
   }
