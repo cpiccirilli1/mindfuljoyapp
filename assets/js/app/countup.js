@@ -1,5 +1,5 @@
 // Count Up timer (More menu): runs until you stop it, with an optional interval chime.
-import { $ } from './dom.js';
+import { $, setPlayIcon } from './dom.js';
 import { fmt, announce, initRing, setRing } from './display.js';
 import { ensureAudio, stopBells, playBell } from './audio.js';
 import { acquireWake } from './wake.js';
@@ -17,7 +17,7 @@ function cuRender(){
   cuEl.phase.textContent = cuRunning ? 'Sitting' : (cuElapsed > 0 ? 'Paused' : 'Ready');
 }
 function cuButtons(){
-  cuEl.play.innerHTML = cuRunning ? '&#10074;&#10074;' : '&#9654;';
+  setPlayIcon(cuEl.play, cuRunning);
   cuEl.play.setAttribute('aria-label', cuRunning ? 'Pause Count Up' : (cuElapsed > 0 ? 'Resume Count Up' : 'Start Count Up'));
   updateLive();
 }

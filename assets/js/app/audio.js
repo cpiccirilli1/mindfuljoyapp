@@ -2,13 +2,16 @@
 import { settings } from './state.js';
 
 let audioCtx = null;
+function wakeAudio(){
+  if(audioCtx && audioCtx.state === 'suspended'){ audioCtx.resume(); }
+}
 export function ensureAudio(){
   if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }
-  if(audioCtx.state === 'suspended'){ audioCtx.resume(); }
+  wakeAudio();
 }
 // Browsers pause audio in hidden tabs; wake it up when the tab returns.
 document.addEventListener('visibilitychange', ()=>{
-  if(document.visibilityState === 'visible' && audioCtx && audioCtx.state === 'suspended'){ audioCtx.resume(); }
+  if(document.visibilityState === 'visible') wakeAudio();
 });
 
 // Real bell recordings (CC0), loaded from assets/audio/. See assets/audio/CREDITS.txt.
@@ -22,7 +25,7 @@ export const BELL_OPTIONS = [
   { id:'gong',    name:'Zen Gong' }
 ];
 const BELL_GAP = 4;          // seconds between strikes when several bells are set
-const INTERVAL_GAIN = 0.8;
+export const INTERVAL_GAIN = 0.8;
 const downloads = {};        // id -> Promise<ArrayBuffer|null>   (the file, not yet turned into sound)
 const buffers = {};          // id -> Promise<AudioBuffer|null>   (decoded and ready to play)
 let activeSources = [];

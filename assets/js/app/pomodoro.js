@@ -1,5 +1,5 @@
 // Pomodoro timer (More menu): focus rounds with short breaks and a long break at the end.
-import { $ } from './dom.js';
+import { $, setPlayIcon } from './dom.js';
 import { fmt, announce, initRing, setRing } from './display.js';
 import { ensureAudio, stopBells, playBell } from './audio.js';
 import { acquireWake, releaseWake } from './wake.js';
@@ -37,7 +37,7 @@ function pLock(){
   updateLive();
 }
 function pSetButtons(){
-  pEl.play.innerHTML = pRunning ? '&#10074;&#10074;' : '&#9654;';
+  setPlayIcon(pEl.play, pRunning);
   pEl.play.setAttribute('aria-label', pRunning ? 'Pause Pomodoro' : (pStarted ? 'Resume Pomodoro' : 'Start Pomodoro'));
   pEl.skip.disabled = !pStarted;
   pLock();

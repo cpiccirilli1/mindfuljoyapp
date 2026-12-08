@@ -1,5 +1,5 @@
 // Breathing pacer tab.
-import { $ } from './dom.js';
+import { $, setPlayIcon } from './dom.js';
 import { settings } from './state.js';
 import { playBreathCue, ensureAudio } from './audio.js';
 import { acquireWake } from './wake.js';
@@ -49,7 +49,7 @@ function startBreathing(){
   acquireWake();
   breathRunning = true; breathStepIdx = 0; breathCycle = 1; breathStartedAt = Date.now();
   patternSelect.disabled = true; cyclesSelect.disabled = true;
-  breathPlayBtn.innerHTML = '&#10074;&#10074;';
+  setPlayIcon(breathPlayBtn, true);
   breathStep();
 }
 export function stopBreathing(){
@@ -60,7 +60,7 @@ export function stopBreathing(){
   maybeRelease();
   if(breathTimer){ clearTimeout(breathTimer); breathTimer = null; }
   patternSelect.disabled = false; cyclesSelect.disabled = false;
-  breathPlayBtn.innerHTML = '&#9654;';
+  setPlayIcon(breathPlayBtn, false);
   breathLabel.textContent = 'Ready';
   breathCycleCount.textContent = '';
   moveCircle(MIN_SCALE, 0.6);   // settle back to the resting size
