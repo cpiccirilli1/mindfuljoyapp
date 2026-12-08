@@ -67,6 +67,13 @@ def main():
         check('play shows pause, pause shows play, reset shows 20:00',
               running == '❚❚' and paused == '▶' and pg.inner_text('#timeDisplay') == '20:00', (running, paused))
 
+        # 3b. The ring moves smoothly: many different positions within one second, not one step per second
+        pg.evaluate("()=>{window.__r=new Set();const el=document.getElementById('ringProgress');const t0=performance.now();(function f(){window.__r.add(el.style.strokeDashoffset);if(performance.now()-t0<1500)requestAnimationFrame(f)})()}")
+        pg.click('#playBtn'); pg.wait_for_timeout(1900)
+        steps = pg.evaluate('window.__r.size')
+        check('the ring sweeps smoothly (many positions per second)', steps >= 20, steps)
+        pg.click('#playBtn'); pg.click('#resetBtn')
+
         # 4. A cut-off session is offered again, and Resume carries on from the right time
         pg.click('#playBtn'); pg.wait_for_timeout(1500)
         page2 = ctx.new_page(); page2.goto(base + '/index.html'); page2.wait_for_timeout(500)

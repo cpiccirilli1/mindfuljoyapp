@@ -32,6 +32,14 @@ export function segIndexAt(segments, elapsed){
   return ends.length - 1;
 }
 
+// The segment a moment falls in, as { index, remaining, total } in seconds: what the ring shows in a sequence.
+export function segProgress(segments, elapsed){
+  const ends = segEnds(segments);
+  const index = segIndexAt(segments, elapsed);
+  const start = index ? ends[index-1] : 0;
+  return { index, remaining: Math.max(0, ends[index] - elapsed), total: ends[index] - start };
+}
+
 // ----- Interval bells -----
 
 // Seconds into the session at which an interval bell rings, in order. Only times before the end count.
