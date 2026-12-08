@@ -7,26 +7,21 @@ import { seq, cleanSegments } from './sequence.js';
 import { getCustomTimes, setCustomTimes, setMode } from './intervals.js';
 import { syncLengthUI, setDuration, isIdle } from './timer.js';
 import { renderSegments } from './sequence-editor.js';
+import { SCHEMA } from './settings-schema.js';
 
 const STORE_KEY = 'still.settings.v1';
 
 function saveSettings(){
   if(!store.ready) return;
   try{
-    localStorage.setItem(STORE_KEY, JSON.stringify({
-      scheme: $('schemeSelect').value, duration: $('durationSelect').value, customLen: $('customLenInput').value,
-      bell: $('bellSelect').value, volume: $('volumeRange').value,
-      startEnabled: $('startEnabled').checked, startCount: $('startCount').value,
-      endEnabled: $('endEnabled').checked, endCount: $('endCount').value, vibrate: $('vibrateEnabled').checked,
-      prep: $('prepSelect').value,
-      intervalEnabled: $('intervalEnabled').checked, mode: settings.mode,
-      intervalEvery: $('intervalEvery').value, customTimes: getCustomTimes(),
-      pattern: $('patternSelect').value, cycles: $('cyclesSelect').value, breathSound: $('breathSoundSelect').value,
-      segEnabled: $('segEnabled').checked, segCount: $('segCount').value, segments: seq.segments,
-      pomoFocus: $('pomoFocus').value, pomoShort: $('pomoShort').value, pomoLong: $('pomoLong').value,
-      pomoRounds: $('pomoRounds').value, pomoAuto: $('pomoAuto').checked,
-      cuChime: $('cuChime').value
-    }));
+    const out = {};
+    SCHEMA.forEach(f=>{
+      if(!f.special){ const e = $(f.id); out[f.key] = e.type === 'checkbox' ? e.checked : e.value; }
+    });
+    out.mode = settings.mode;
+    out.customTimes = getCustomTimes();
+    out.segments = seq.segments;
+    localStorage.setItem(STORE_KEY, JSON.stringify(out));
   }catch(e){}
 }
 
@@ -46,26 +41,17 @@ function loadSettings(){
   let d = null;
   try{ d = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); }catch(e){ d = null; }
   if(d && typeof d === 'object'){
-    setVal('schemeSelect', d.scheme);
-    setVal('customLenInput', d.customLen);
-    setVal('durationSelect', d.duration);
-    setVal('bellSelect', d.bell);
-    setVal('volumeRange', d.volume);
-    setVal('startEnabled', d.startEnabled); setVal('startCount', d.startCount);
-    setVal('endEnabled', d.endEnabled); setVal('endCount', d.endCount); setVal('vibrateEnabled', d.vibrate);
-    setVal('prepSelect', d.prep);
-    if(Array.isArray(d.customTimes)){
-      setCustomTimes(d.customTimes.map(Number).filter(n=> n>=1 && n<=59));
-    }
-    if(d.mode === 'regular' || d.mode === 'custom') setMode(d.mode);
-    setVal('intervalEvery', d.intervalEvery);
-    setVal('intervalEnabled', d.intervalEnabled);
-    setVal('patternSelect', d.pattern); setVal('cyclesSelect', d.cycles); setVal('breathSoundSelect', d.breathSound);
-    setVal('segEnabled', d.segEnabled); setVal('segCount', d.segCount);
-    setVal('pomoFocus', d.pomoFocus); setVal('pomoShort', d.pomoShort); setVal('pomoLong', d.pomoLong);
-    setVal('pomoRounds', d.pomoRounds); setVal('pomoAuto', d.pomoAuto); setVal('cuChime', d.cuChime);
-    const saved = cleanSegments(d.segments);
-    if(saved){ seq.segments = saved; renderSegments(); }
+    SCHEMA.forEach(f=>{
+      if(!f.special){ setVal(f.id, d[f.key]); return; }
+      if(f.key === 'customTimes' && Array.isArray(d.customTimes)){
+        setCustomTimes(d.customTimes.map(Number).filter(n=> n>=1 && n<=59));
+      } else if(f.key === 'mode' && (d.mode === 'regular' || d.mode === 'custom')){
+        setMode(d.mode);
+      } else if(f.key === 'segments'){
+        const saved = cleanSegments(d.segments);
+        if(saved){ seq.segments = saved; renderSegments(); }
+      }
+    });
   }
   syncLengthUI();
   if(isIdle()) setDuration();

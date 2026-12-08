@@ -18,16 +18,13 @@ export const FILE_VERSION = 1;
 export const MIN_SESSION_SECONDS = 60;   // shorter than this is not recorded
 export const DAY_GOAL_SECONDS = 300;     // a day counts toward the streak at 5 minutes or more
 export const MAX_SESSIONS = 5000;        // keeps storage small; the oldest are dropped first
+import { SETTING_KEYS } from './settings-schema.js';
+
 const MAX_SESSION_SECONDS = 24 * 3600;
 const KINDS = ['timer', 'seq', 'breath'];
 const OLDEST_T = 1577836800;             // 1 Jan 2020: nothing from before the app existed
 
-// Settings keys that an import is allowed to bring in (the same ones storage.js saves).
-const SETTING_KEYS = [
-  'scheme','duration','customLen','bell','volume','startEnabled','startCount','endEnabled','endCount','vibrate',
-  'prep','intervalEnabled','mode','intervalEvery','customTimes','pattern','cycles','breathSound','segEnabled',
-  'segCount','segments','pomoFocus','pomoShort','pomoLong','pomoRounds','pomoAuto','cuChime'
-];
+// Settings keys that an import is allowed to bring in come from the shared list in settings-schema.js.
 
 // ---------- Making and checking sessions ----------
 export function newId(nowMs = Date.now()){
