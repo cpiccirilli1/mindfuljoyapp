@@ -2,6 +2,7 @@
 // (The editor for the list lives in sequence-editor.js.)
 import { $ } from './dom.js';
 import { fmt, updateRing } from './display.js';
+import * as calc from './calc.js';
 
 const SEG_NAMES = { sit:'Sitting', walk:'Walking' };
 export const MAX_SEGMENTS = 12, MAX_SEG_MIN = 120;
@@ -16,25 +17,13 @@ export const seq = {
 
 export const isSeq = () => $('durationSelect').value === 'sequence';
 
-// Make sure a list (from saved data, say) is safe to use. Returns null if it is unusable.
-export function cleanSegments(list){
-  if(!Array.isArray(list)) return null;
-  const out = list.slice(0, MAX_SEGMENTS).map(x=>({
-    type: x && x.type === 'walk' ? 'walk' : 'sit',
-    minutes: Math.min(MAX_SEG_MIN, Math.max(1, Math.round(Number(x && x.minutes)) || 1))
-  }));
-  return out.length ? out : null;
-}
-export function seqTotalSeconds(){ return seq.segments.reduce((t,sg)=> t + sg.minutes*60, 0); }
-// Cumulative end time (in seconds) of each segment.
-function segEnds(){ let t = 0; return seq.segments.map(sg=> (t += sg.minutes*60)); }
+// The arithmetic is in calc.js; these wrappers apply it to the list the timer is using.
+export function cleanSegments(list){ return calc.cleanSegments(list, MAX_SEGMENTS, MAX_SEG_MIN); }
+export function seqTotalSeconds(){ return calc.segTotalSeconds(seq.segments); }
+const segEnds = () => calc.segEnds(seq.segments);
 // Seconds into the session at which each segment after the first begins (where the change bell rings).
-export function segBoundaries(){ return segEnds().slice(0, -1); }
-export function segIndexAt(elapsed){
-  const ends = segEnds();
-  for(let i=0;i<ends.length;i++){ if(elapsed < ends[i]) return i; }
-  return ends.length - 1;
-}
+export function segBoundaries(){ return calc.segBoundaries(seq.segments); }
+export function segIndexAt(elapsed){ return calc.segIndexAt(seq.segments, elapsed); }
 export function spokenSeg(i){ const m = seq.segments[i].minutes; return SEG_NAMES[seq.segments[i].type] + ', ' + m + (m===1 ? ' minute' : ' minutes'); }
 function segLabel(i){ return SEG_NAMES[seq.segments[i].type] + ' · ' + (i+1) + ' of ' + seq.segments.length; }
 export function sessionLabel(elapsed){ return isSeq() ? segLabel(segIndexAt(elapsed || 0)) : 'Sitting'; }

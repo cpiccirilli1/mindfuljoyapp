@@ -39,7 +39,8 @@ sw.js                 Service worker: saves the site for offline use and fast st
 wrangler.jsonc        Cloudflare Workers static-assets config (see Deploying)
 .assetsignore         Repo files that Cloudflare should NOT publish on the site
 LICENSE               MIT License
-tests/                Unit tests for the history maths. Run: node --test tests/history.test.mjs
+tests/                Unit tests (history, timer arithmetic, settings list). Run: node --test tests/*.mjs
+tests/browser/        Browser checks with Playwright (clicks, reloads, pages). Run: python3 tests/browser/smoke.py
 TODO.txt              Planned work (not published on the site)
 assets/
   css/styles.css      All styling

@@ -157,11 +157,11 @@ Code health
         history-store.js SETTING_KEYS, so a new setting can be missed in one).
 [x] 12. (built Dec 8; ensureCtx no longer existed, the audio resume code was the duplicate; play icon now setPlayIcon in dom.js, used by all 5 timers) Remove duplicates: ensureAudio / ensureCtx in audio.js, and the play button icon set in four
         places in timer.js.
-[ ] 13. Tests for the timer, interval and sit + walk calculations; save the Playwright checks as tests.
+[x] 13. (built Dec 8: tests/calc.test.mjs, tests/settings-schema.test.mjs, tests/browser/smoke.py; arithmetic moved to assets/js/app/calc.js) Tests for the timer, interval and sit + walk calculations; save the Playwright checks as tests.
 
 LEARNING JAVASCRIPT
 -------------------
-[~] Move timer logic into small functions and add a few tests
+[x] Move timer logic into small functions and add a few tests (calc.js + tests/calc.test.mjs, Dec 8)
     - Started: tests/history.test.mjs (node --test tests/history.test.mjs); timer logic still to do
 [x] Split app.js into separate files by feature (assets/js/app/)
 [x] Switch the split files to ES modules (import / export) so files stop sharing one scope

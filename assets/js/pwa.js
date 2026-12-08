@@ -7,7 +7,7 @@
     navigator.serviceWorker.register('sw.js').then(function(reg){
       // An installed app can stay open for days: look for a new version when it comes back to the front.
       document.addEventListener('visibilitychange', function(){
-        if(document.visibilityState === 'visible') reg.update().catch(function(){});
+        if(reg && document.visibilityState === 'visible') reg.update().catch(function(){});
       });
     }).catch(function(){});
   });

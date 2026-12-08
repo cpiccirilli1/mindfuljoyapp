@@ -2,6 +2,7 @@
 // The saving itself lives in timer.js (saveSession); this file only shows the offer.
 import { $ } from './dom.js';
 import { fmt } from './display.js';
+import { savedElapsed } from './calc.js';
 import { peekSession, resumeSession, discardSession } from './timer.js';
 
 const bar = $('resumeBar');
@@ -15,9 +16,7 @@ function hide(){
 }
 function show(){
   if(!found) return;
-  const left = found.rec.running
-    ? found.rec.total - (Date.now() - found.rec.start)/1000
-    : found.remaining;
+  const left = found.rec.total - savedElapsed(found.rec, Date.now());
   if(left <= 1){ discardSession(); found = null; hide(); return; }
   msg.textContent = (found.running ? 'Session in progress, ' : 'Paused session, ') + fmt(left) + ' left.';
   bar.hidden = false;

@@ -3,6 +3,7 @@ import { $ } from './dom.js';
 import { settings } from './state.js';
 import { playBell } from './audio.js';
 import { announce } from './display.js';
+import { intervalPoints } from './calc.js';
 
 // "Ring every N minutes" menu
 const intervalEvery = $('intervalEvery');
@@ -33,20 +34,9 @@ let cachedKey = null, cachedPts = [];
 export function triggerPoints(totalSeconds){
   const key = [settings.intervalEnabled, settings.mode, intervalEvery.value, customTimes.join(','), totalSeconds].join('|');
   if(key === cachedKey) return cachedPts;
-  const pts = [];
-  if(settings.intervalEnabled){
-    if(settings.mode === 'regular'){
-      const step = Number(intervalEvery.value) * 60;
-      for(let t=step; t<totalSeconds; t+=step) pts.push(t);
-    } else {
-      customTimes.forEach(m=>{
-        const t = m*60;
-        if(t>0 && t<totalSeconds) pts.push(t);
-      });
-    }
-  }
   cachedKey = key;
-  cachedPts = pts.sort((a,b)=>a-b);
+  cachedPts = intervalPoints({ enabled: settings.intervalEnabled, mode: settings.mode, everyMin: intervalEvery.value,
+                               customTimes, total: totalSeconds });
   return cachedPts;
 }
 

@@ -1,5 +1,6 @@
 // Main meditation timer: session length, the tick loop, play / pause / reset.
 import { $, setPlayIcon } from './dom.js';
+import { bellTimeline, savedElapsed } from './calc.js';
 import { settings } from './state.js';
 import { fmt, announce, updateRing } from './display.js';
 import { ensureAudio, stopBells, playBell, scheduleBells, cancelScheduled, audioHealthy } from './audio.js';
@@ -41,15 +42,11 @@ const clockRings = () => bellsBooked && audioHealthy();
 
 // Every bell still to come, as clock times in milliseconds.
 function bellEvents(){
-  const now = Date.now();
-  // the clock time at which the session itself (not the get-ready countdown) is at zero seconds
-  const sessionStart = phase === 'prep' ? phaseStartTimestamp + phaseTotal*1000 : phaseStartTimestamp;
-  const ev = [];
-  if(phase === 'prep') ev.push({ at: sessionStart, kind: 'start' });
-  triggerPoints(totalSeconds).forEach(t=> ev.push({ at: sessionStart + t*1000, kind: 'interval' }));
-  if(isSeq()) segBoundaries().forEach(t=> ev.push({ at: sessionStart + t*1000, kind: 'segment' }));
-  ev.push({ at: sessionStart + totalSeconds*1000, kind: 'end' });
-  return ev.filter(e=> e.at > now);
+  return bellTimeline({
+    phase, phaseStart: phaseStartTimestamp, phaseTotal, total: totalSeconds, now: Date.now(),
+    intervals: triggerPoints(totalSeconds),
+    boundaries: isSeq() ? segBoundaries() : []
+  });
 }
 function bookBells(){
   const mine = ++bookRun;
@@ -95,7 +92,7 @@ export function peekSession(){
   let rec = null;
   try{ rec = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); }catch(e){ rec = null; }
   if(!rec || typeof rec !== 'object' || !(rec.total > 0)){ return null; }
-  const elapsed = rec.running ? (Date.now() - rec.start)/1000 : rec.elapsed;
+  const elapsed = savedElapsed(rec, Date.now());
   const remaining = rec.total - elapsed;
   // finished while the app was closed, or left paused for over 12 hours: nothing to resume
   if(!(elapsed >= 0) || remaining <= 1 || (!rec.running && Date.now() - (rec.savedAt || 0) > 12*3600*1000)){ clearSession(); return null; }
@@ -114,7 +111,7 @@ export function resumeSession(rec){
   readLength();
   if(isSeq() && seqTotalSeconds() !== rec.total){ clearSession(); return false; }
   totalSeconds = rec.total;
-  const elapsed = rec.running ? (Date.now() - rec.start)/1000 : rec.elapsed;
+  const elapsed = savedElapsed(rec, Date.now());
   if(elapsed >= totalSeconds){ clearSession(); return false; }
   phase = 'session';
   phaseTotal = totalSeconds;
