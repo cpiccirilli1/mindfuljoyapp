@@ -24,6 +24,7 @@ const segEnds = () => calc.segEnds(seq.segments);
 // Seconds into the session at which each segment after the first begins (where the change bell rings).
 export function segBoundaries(){ return calc.segBoundaries(seq.segments); }
 export function segIndexAt(elapsed){ return calc.segIndexAt(seq.segments, elapsed); }
+export function segProgress(elapsed){ return calc.segProgress(seq.segments, elapsed); }
 export function spokenSeg(i){ const m = seq.segments[i].minutes; return SEG_NAMES[seq.segments[i].type] + ', ' + m + (m===1 ? ' minute' : ' minutes'); }
 function segLabel(i){ return SEG_NAMES[seq.segments[i].type] + ' · ' + (i+1) + ' of ' + seq.segments.length; }
 export function sessionLabel(elapsed){ return isSeq() ? segLabel(segIndexAt(elapsed || 0)) : 'Sitting'; }

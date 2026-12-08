@@ -6,7 +6,7 @@ import { fmt, announce, updateRing } from './display.js';
 import { ensureAudio, stopBells, playBell, scheduleBells, cancelScheduled, audioHealthy } from './audio.js';
 import { acquireWake, releaseWake } from './wake.js';
 import { registerActivity, pauseOthers } from './activity.js';
-import { seq, isSeq, seqTotalSeconds, segIndexAt, segBoundaries, spokenSeg, sessionLabel, renderSeq, renderSeqIdle } from './sequence.js';
+import { seq, isSeq, seqTotalSeconds, segIndexAt, segProgress, segBoundaries, spokenSeg, sessionLabel, renderSeq, renderSeqIdle } from './sequence.js';
 import { resetIntervals, checkIntervals, triggerPoints, skipIntervalsBefore } from './intervals.js';
 import { recordSession } from './history.js';
 
@@ -166,6 +166,30 @@ function setLengthLocked(b){ durationSelect.disabled = b; customLenInput.disable
 
 function stopTick(){
   if(tickHandle){ clearInterval(tickHandle); tickHandle = null; }
+  if(ringFrameId !== null){ cancelAnimationFrame(ringFrameId); ringFrameId = null; }
+}
+
+// The ring is drawn on every screen frame, so it sweeps smoothly. (The clock text and the bells run on the
+// 200 ms tick above; they only need to be right to the second.) Frames only run while a session is running
+// and the page is visible; the browser pauses them in a hidden tab, and the next frame catches up.
+let ringFrameId = null;
+function drawRing(){
+  const elapsed = Math.max(0, (Date.now() - phaseStartTimestamp)/1000);
+  if(phase === 'session' && isSeq()){
+    const sp = segProgress(elapsed);
+    updateRing(sp.remaining, sp.total);
+  } else {
+    updateRing(Math.max(0, phaseTotal - elapsed), phaseTotal);
+  }
+}
+function ringFrame(){
+  ringFrameId = null;
+  if(!isRunning) return;
+  drawRing();
+  ringFrameId = requestAnimationFrame(ringFrame);
+}
+function startRing(){
+  if(ringFrameId === null) ringFrameId = requestAnimationFrame(ringFrame);
 }
 
 // The tick loop runs 5 times a second, but the clock only changes once a second: redraw only when it does.
@@ -257,6 +281,7 @@ function play(){
     announce('Resumed');
   }
   tickHandle = setInterval(tick, 200);
+  startRing();
   bookBells();
   saveSession();
 }

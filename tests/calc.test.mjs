@@ -33,6 +33,14 @@ test('segIndexAt finds the current segment', () => {
   assert.equal(C.segIndexAt(seg, 99999), 2);          // past the end: the last one
 });
 
+test('segProgress gives the ring its figures for the current segment', () => {
+  assert.deepEqual(C.segProgress(seg, 0), { index: 0, remaining: 1200, total: 1200 });
+  assert.deepEqual(C.segProgress(seg, 300), { index: 0, remaining: 900, total: 1200 });
+  assert.deepEqual(C.segProgress(seg, 1200), { index: 1, remaining: 600, total: 600 });   // second segment starts full
+  assert.deepEqual(C.segProgress(seg, 2990), { index: 2, remaining: 10, total: 1200 });
+  assert.deepEqual(C.segProgress(seg, 5000), { index: 2, remaining: 0, total: 1200 });
+});
+
 test('cleanSegments repairs or rejects what it is given', () => {
   assert.equal(C.cleanSegments('nope'), null);
   assert.equal(C.cleanSegments([]), null);
