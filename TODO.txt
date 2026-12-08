@@ -149,7 +149,8 @@ Quality of life and accessibility
 [x] 7. Contrast: dim grey text (#798577, about 3.5:1) and green links (#7a9a7e, 2.5 to 2.8:1) are below
        the 4.5:1 minimum (WCAG AA) in the default light theme. Darken them; check every theme.
 [x] 8. (built Dec 6) Landmarks: add <main> on the info pages and a visually hidden h1 on the home page.
-[ ] 9. "Test sound" button in Bell Settings.
+[x] 9. (Dec 8) "Test sound" button in Bell Settings. A Preview button for the start/end bell already
+       existed; added "Preview interval bell", the one sound that could not be heard before a session.
 [ ] 10. Check that the last session length is remembered.
 Code health
 [ ] 11. One shared list of saved settings (it is written out in storage.js save, storage.js load and

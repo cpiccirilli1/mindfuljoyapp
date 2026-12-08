@@ -22,7 +22,7 @@ export const BELL_OPTIONS = [
   { id:'gong',    name:'Zen Gong' }
 ];
 const BELL_GAP = 4;          // seconds between strikes when several bells are set
-const INTERVAL_GAIN = 0.8;
+export const INTERVAL_GAIN = 0.8;
 const downloads = {};        // id -> Promise<ArrayBuffer|null>   (the file, not yet turned into sound)
 const buffers = {};          // id -> Promise<AudioBuffer|null>   (decoded and ready to play)
 let activeSources = [];

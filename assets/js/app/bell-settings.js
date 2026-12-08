@@ -2,7 +2,7 @@
 // (Interval bell controls are in intervals.js.)
 import { $ } from './dom.js';
 import { settings, store } from './state.js';
-import { BELL_OPTIONS, VIBRATE_OK, playSound, stopBells, applyVolume } from './audio.js';
+import { BELL_OPTIONS, VIBRATE_OK, INTERVAL_GAIN, playSound, stopBells, applyVolume } from './audio.js';
 
 const settingsBtn = $('settingsBtn');
 const closeBtn = $('closeBtn');
@@ -40,6 +40,8 @@ volumeRange.addEventListener('input', ()=>{
 });
 volumeRange.addEventListener('change', ()=>{ if(store.ready) preview(); });
 $('previewBtn').addEventListener('click', preview);
+// The interval bell is a separate, higher-toned sound that is otherwise only heard mid-session.
+$('previewIntervalBtn').addEventListener('click', ()=>{ stopBells(); playSound('interval', 1, INTERVAL_GAIN); });
 
 // "How many bells" menus for start, end and segment changes
 ['startCount','endCount','segCount'].forEach(id=>{
