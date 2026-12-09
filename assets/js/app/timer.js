@@ -9,6 +9,7 @@ import { registerActivity, pauseOthers } from './activity.js';
 import { seq, isSeq, seqTotalSeconds, segIndexAt, segProgress, segBoundaries, spokenSeg, sessionLabel, renderSeq, renderSeqIdle } from './sequence.js';
 import { resetIntervals, checkIntervals, triggerPoints, skipIntervalsBefore } from './intervals.js';
 import { recordSession } from './history.js';
+import { showEndScreen } from './end-screen.js';
 
 // ----- Session length menu -----
 const durationSelect = $('durationSelect');
@@ -316,6 +317,7 @@ function finish(){
   phaseLabel.textContent = 'Complete';
   announce('Session complete');
   recordSession(isSeq() ? 'seq' : 'timer', totalSeconds);
+  showEndScreen(isSeq() ? 'seq' : 'timer', totalSeconds);
   phase = 'idle';
   phaseTotal = totalSeconds;
   phasePausedElapsed = 0;

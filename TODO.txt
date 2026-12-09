@@ -53,8 +53,9 @@ FEATURES
     silent switch before a session (also confirms the breathing tones)
 [ ] Respect the device's "reduce motion" setting for the breathing circle
     (gentler or no growing animation)
-[ ] End-of-session screen: a short thank-you with a gentle Ko-fi note and a
-    one-tap "log it" for the streak
+[x] End-of-session screen (built Dec 8: assets/js/app/end-screen.js). Thank-you, today's total and streak, a
+    Ko-fi note once a day, and a "Reflect on it" button. No "log it" button: finished sessions are already
+    recorded for the streak automatically
 
 SEO, TRUST AND POLISH (Oct 25)
 -----------------------------

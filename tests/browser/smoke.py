@@ -94,6 +94,22 @@ def main():
         check('reset clears the saved session', not page2.is_visible('#resumeBar'))
         ctx.close()
 
+        # 4b. The end-of-session screen appears when a session runs out (not on reset), with the Ko-fi note once a day
+        def finish_one(page):
+            page.evaluate("()=>{const n=Date.now();localStorage.setItem('mj.session.v1',JSON.stringify({kind:'timer',dur:'custom',custom:'1',total:60,running:true,start:n-57500,elapsed:0,savedAt:n}))}")
+            page.reload(); page.wait_for_timeout(400); page.click('#resumeGo')
+            page.wait_for_selector('#doneOverlay:not([hidden])', timeout=8000)
+        ctx, pg = fresh(b, base)
+        finish_one(pg)
+        first = pg.is_visible('#doneKofi')
+        pg.keyboard.press('Escape')
+        finish_one(pg)
+        check('end screen shows, with the Ko-fi note only the first time each day',
+              first and not pg.is_visible('#doneKofi') and 'Session complete' in pg.inner_text('#doneTitle'), (first, pg.is_visible('#doneKofi')))
+        pg.click('#doneClose'); pg.click('#resetBtn'); pg.click('#playBtn'); pg.wait_for_timeout(300); pg.click('#resetBtn')
+        check('reset does not show the end screen', not pg.is_visible('#doneOverlay'))
+        ctx.close()
+
         # 5. A session that ended while the app was closed is not offered
         ctx, pg = fresh(b, base)
         pg.evaluate("()=>localStorage.setItem('mj.session.v1', JSON.stringify({kind:'timer',dur:'5',custom:'25',total:300,running:true,start:Date.now()-400000,elapsed:0,savedAt:Date.now()}))")

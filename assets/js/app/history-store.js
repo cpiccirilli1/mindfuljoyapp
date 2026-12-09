@@ -243,3 +243,9 @@ export function backupAge(lastMs, now = new Date()){
   if(days === 1) return 'yesterday';
   return days + ' days ago';
 }
+
+// For the end-of-session screen: minutes sat today (all timers) and the current streak, in days.
+export function todaySummary(sessions, now = new Date()){
+  const totals = dailyTotals(sessions);
+  return { todaySeconds: totals[keyOf(now)] || 0, streak: streaks(sessions, now).current };
+}
