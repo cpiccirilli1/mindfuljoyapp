@@ -136,3 +136,14 @@ test('backup age reads naturally', () => {
   assert.equal(H.backupAge(new Date(2026, 11, 4, 23, 30).getTime(), now), 'yesterday');
   assert.equal(H.backupAge(new Date(2026, 10, 25, 12, 0).getTime(), now), '10 days ago');
 });
+
+test('todaySummary: minutes today and the current streak', () => {
+  const now = new Date(2026, 11, 8, 18, 0);
+  const at = (d, h) => Math.floor(new Date(2026, 11, d, h, 0).getTime() / 1000);
+  const sessions = [
+    { id: 'a', t: at(6, 7), d: 600, k: 'timer' }, { id: 'b', t: at(7, 7), d: 900, k: 'timer' },
+    { id: 'c', t: at(8, 7), d: 1200, k: 'timer' }, { id: 'd', t: at(8, 12), d: 300, k: 'breath' }
+  ];
+  assert.deepEqual(H.todaySummary(sessions, now), { todaySeconds: 1500, streak: 3 });
+  assert.deepEqual(H.todaySummary([], now), { todaySeconds: 0, streak: 0 });
+});

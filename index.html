@@ -435,6 +435,21 @@
   <p class="credits">Bell recordings are CC0 (public domain) samples from freesound.org by LozKaye, Garuda1982, ryancacophony, nkuitse and fauxpress, gathered in the open-source &ldquo;meditation&rdquo; app by nyxkn.</p>
 </aside>
 
+<!-- End-of-session screen (assets/js/app/end-screen.js): shown when a session runs to its end. -->
+<div class="done-overlay" id="doneOverlay" hidden>
+  <div class="done-card" role="dialog" aria-modal="true" aria-labelledby="doneTitle" aria-describedby="doneLine">
+    <h2 id="doneTitle">Session complete</h2>
+    <p class="done-line" id="doneLine"></p>
+    <p class="done-stats" id="doneStats"></p>
+    <p class="done-kofi" id="doneKofi" hidden>Mindful Joy is free, and ads and donations keep it running. If it has been useful, you can say thanks with a coffee.
+      <a href="https://ko-fi.com/cpiccirilli" target="_blank" rel="noopener" id="doneKofiLink">Support on Ko-fi</a></p>
+    <div class="done-actions">
+      <button type="button" class="done-reflect" id="doneReflect">Reflect on it</button>
+      <button type="button" class="done-close" id="doneClose">Close</button>
+    </div>
+  </div>
+</div>
+
 <script type="module" src="assets/js/app/main.js"></script>
 <script type="module" src="assets/js/app/data-menu.js"></script>
 <script src="assets/js/menu.js"></script>
