@@ -22,8 +22,8 @@ FEATURES
     record today (meditation, sit + walk, breathing), or B) all 6 (Pomodoro focus time,
     Count Up and Stopwatch would start recording; older sessions can't be recovered).
     B was recommended; old backups still import either way
-[ ] History ideas: weekly goal, end-of-session screen with a
-    gentle Ko-fi note, optional streak line under the timer, copy/paste backup
+[ ] History ideas: weekly goal, optional streak line under the timer, copy/paste backup
+    (the end-of-session screen with a Ko-fi note is built, see below)
 [ ] Ambient sound options (rain, ocean, etc.)
 [x] Focus / Pomodoro timer (under the "More" menu; room for more timers there)
     - Focus, short break, long break and rounds are adjustable
@@ -40,7 +40,7 @@ FEATURES
     - manifest.webmanifest, sw.js (now cache first, see Nov 24), lotus app icons
 [x] Check install on a real phone (Android Chrome, iPhone Safari) after it is live
 [x] Help link under the timer controls: "Lost on where to start? Click here for FAQs." (opens the guide)
-[ ] "Install app" item in the gear menu (the PWA is installable but only through the
+[x] (built Dec 12: assets/js/app/install-menu.js; Chrome's own installability check reports no errors) "Install app" item in the gear menu (the PWA is installable but only through the
     browser's own option). Add a note for iPhone/iPad (Share > Add to Home Screen),
     and run a Lighthouse installable/icons check
 [x] Faster app start (Nov 24): cache-first service worker, versioned cache stamped by
@@ -49,8 +49,8 @@ FEATURES
 [x] Share preview image for links (og:image)
     - assets/og-image.png (1200x630) plus og:image / twitter:card tags on every page
 [x] Update-available message: not needed, new versions take over silently (sw.js skipWaiting)
-[ ] "Test sound" button, so people can check their volume and the phone's
-    silent switch before a session (also confirms the breathing tones)
+[x] "Test sound" (done Dec 8 as code review #9: the start/end bell already had Preview; added Preview interval bell)
+    Original idea: let people check their volume and the phone's silent switch before a session
 [ ] Respect the device's "reduce motion" setting for the breathing circle
     (gentler or no growing animation)
 [x] End-of-session screen (built Dec 8: assets/js/app/end-screen.js). Thank-you, today's total and streak, a
@@ -75,8 +75,8 @@ SEO, TRUST AND POLISH (Oct 25)
       visits and see which pages are used. It sets no cookies, does not
       follow you across sites, and is skipped if your browser sends Do Not
       Track or Global Privacy Control."
-[ ] Check text contrast in every theme (dim text, Pride themes) and fix any
-    that fall short
+[x] Check text contrast in every theme (dim text, Pride themes) and fix any
+    that fall short (done Dec 2026 as code review #7; axe-core shows 0 contrast violations in all 25 themes)
 [ ] Friendly 404 page that points back to the timer
 [ ] GitHub page polish: README screenshot, a short CONTRIBUTING note, topic tags
 
