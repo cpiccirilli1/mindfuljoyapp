@@ -13,7 +13,7 @@ JavaScript, with no server code, database or build step. Open source under the M
 - **History:** streaks, a past-7-days bar chart, a 12-week calendar and recent sessions, kept on the device, under the More menu. Export and Import (gear menu) move it to another device.
 - **Breathe:** box, 4-7-8 and coherent breathing pacer. The circle grows smoothly for the whole inhale and shrinks for the whole exhale. Soft tones (made in the browser, so no sound files or licenses; switch them off with the Sound menu) mark inhale, hold, exhale and the end. **Reflect:** reflection prompts.
 - **More ▾:** a menu of extra timers. **Pomodoro** (focus, short and long breaks, rounds, auto-start, a faint
-  theme-tinted tomato behind the ring), **Count Up** (open-ended, optional interval chime) and **Stopwatch**
+  theme-tinted tomato behind the ring), **Count Up** (open-ended, optional interval chime) **Stopwatch** and a **Kitchen Timer** (up to four named countdowns, saved presets, a looping alarm)
   (hundredths of a second and up to 99 laps). Only one timer runs at a time.
 - **25 color themes** (Light, Dark including a High Contrast theme, and two Pride themes with seven-segment rainbow timer rings; the gear menu opens one group at a time), keyboard shortcuts, screen reader announcements, and a screen
   wake lock during sessions.
@@ -25,7 +25,7 @@ JavaScript, with no server code, database or build step. Open source under the M
 ## Files
 
 ```
-index.html            Timer, Breathe, Reflect, Pomodoro, Count Up and Stopwatch tools
+index.html            Timer, Breathe, Reflect, Pomodoro, Count Up, Stopwatch and Kitchen Timer tools
 articles.html         Articles page (lists the guides)
 getting-started.html  The first article: "How to Use Mindful Joy" (copy it to start a new article)
 about.html            About page (features, credits and licenses)

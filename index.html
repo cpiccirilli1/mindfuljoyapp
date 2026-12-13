@@ -87,6 +87,7 @@
       <button type="button" class="more-item" role="menuitem" data-open="pomodoro"><strong>Pomodoro</strong><span>Focus sprints with short breaks</span></button>
       <button type="button" class="more-item" role="menuitem" data-open="countup"><strong>Count Up</strong><span>Open-ended, counts time as you sit</span></button>
       <button type="button" class="more-item" role="menuitem" data-open="stopwatch"><strong>Stopwatch</strong><span>Hundredths and lap times</span></button>
+      <button type="button" class="more-item" role="menuitem" data-open="kitchen"><strong>Kitchen Timer</strong><span>Up to four countdowns at once, with names</span></button>
       <p class="more-soon">More timers coming soon.</p>
       <p class="more-group">Your progress</p>
       <button type="button" class="more-item" role="menuitem" data-open="history"><strong>History</strong><span>Streaks and your last few weeks</span></button>
@@ -285,6 +286,48 @@
     <div style="width:52px;"></div>
   </div>
   <p class="shortcut-hint">Space: start / pause &middot; R: reset &middot; The ring sweeps once a minute</p>
+</section>
+
+<section class="tab-panel" id="panel-kitchen">
+  <div class="kt-add">
+    <h2 class="kt-title">Kitchen Timer</h2>
+    <div class="kt-chips" id="ktChips" role="group" aria-label="Quick set a time">
+      <button type="button" data-sec="60">1 min</button>
+      <button type="button" data-sec="180">3 min</button>
+      <button type="button" data-sec="300">5 min</button>
+      <button type="button" data-sec="600">10 min</button>
+      <button type="button" data-sec="900">15 min</button>
+      <button type="button" data-sec="1800">30 min</button>
+      <button type="button" data-sec="3600">1 hour</button>
+    </div>
+    <div class="kt-fields">
+      <label for="ktH">Hours<input id="ktH" type="number" inputmode="numeric" min="0" max="99" placeholder="0"></label>
+      <label for="ktM">Minutes<input id="ktM" type="number" inputmode="numeric" min="0" max="59" placeholder="0"></label>
+      <label for="ktS">Seconds<input id="ktS" type="number" inputmode="numeric" min="0" max="59" placeholder="0"></label>
+    </div>
+    <label class="kt-name-field" for="ktLabel">Name (optional)<input id="ktLabel" type="text" maxlength="24" placeholder="Pasta" autocomplete="off"></label>
+    <div class="kt-actions">
+      <button type="button" class="kt-go" id="ktStart">Start timer</button>
+      <button type="button" class="kt-keep" id="ktSave">Save for later</button>
+    </div>
+    <p class="kt-hint" id="ktHint" role="status"></p>
+  </div>
+  <div class="kt-saved" id="ktPresetsWrap" hidden>
+    <h3 class="kt-sub-title">Saved timers</h3>
+    <ul class="kt-presets" id="ktPresets"></ul>
+  </div>
+  <ul class="kt-list" id="ktList" aria-label="Your timers"></ul>
+  <p class="kt-empty" id="ktEmpty">No timers yet. Set a time and tap Start. You can run up to four at once.</p>
+  <div class="kt-alarm">
+    <label for="ktAlarm">Alarm</label>
+    <select id="ktAlarm">
+      <option value="classic">Kitchen timer ring</option>
+      <option value="digital">Digital beeps</option>
+      <option value="bell">Meditation bell</option>
+    </select>
+    <button type="button" id="ktTest">Test</button>
+  </div>
+  <p class="kt-note">The alarm rings until you tap Stop (it gives up after three minutes). Keep this page open while cooking: your phone may delay a sound if the screen locks. The screen stays awake while a timer runs.</p>
 </section>
 
 <section class="tab-panel" id="panel-stopwatch">

@@ -83,3 +83,50 @@ export function bellTimeline({ phase, phaseStart, phaseTotal, total, now, interv
 export function savedElapsed(rec, now){
   return rec.running ? (now - rec.start)/1000 : rec.elapsed;
 }
+
+// ----- Kitchen timers (kitchen.js) -----
+// A kitchen timer is { id, label, total, state, endAt, left, ... }, all times in seconds except endAt (clock ms).
+//   state: 'running' (counts down to endAt) | 'paused' and 'idle' (hold `left`) | 'ringing' | 'done'
+export const KITCHEN_MAX_TIMERS = 4;
+export const KITCHEN_MAX_PRESETS = 8;
+export const KITCHEN_MAX_SECONDS = 99 * 3600 + 59 * 60 + 59;
+
+// Hours, minutes and seconds typed into three boxes -> seconds (blank or bad boxes count as 0, capped at 99:59:59).
+export function parseHMS(h, m, s){
+  const n = v => Math.max(0, Math.floor(Number(v) || 0));
+  return Math.min(KITCHEN_MAX_SECONDS, n(h) * 3600 + n(m) * 60 + n(s));
+}
+
+// Seconds left on a timer at the moment `now` (ms).
+export function kitchenLeft(t, now){
+  return t.state === 'running' ? Math.max(0, (t.endAt - now) / 1000) : (t.state === 'done' || t.state === 'ringing' ? 0 : t.left);
+}
+
+// A safe copy of what was saved on the device. A timer that ran out while the page was closed becomes 'done'.
+export function cleanKitchen(data, now){
+  const out = { timers: [], presets: [], alarm: 'classic' };
+  if(!data || typeof data !== 'object') return out;
+  if(data.alarm === 'digital' || data.alarm === 'bell') out.alarm = data.alarm;
+  const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  const label = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 24);
+  (Array.isArray(data.timers) ? data.timers : []).slice(0, KITCHEN_MAX_TIMERS).forEach((x, i)=>{
+    if(!x || typeof x !== 'object') return;
+    const total = Math.min(KITCHEN_MAX_SECONDS, Math.floor(num(x.total)));
+    if(total < 1) return;
+    const t = { id: String(x.id || 'k' + i).slice(0, 20), label: label(x.label), total, state: 'idle', endAt: 0, left: total };
+    if(x.state === 'running' && num(x.endAt) > 0){
+      t.endAt = num(x.endAt);
+      if(t.endAt > now){ t.state = 'running'; t.left = (t.endAt - now) / 1000; } else { t.state = 'done'; t.left = 0; }
+    } else if(x.state === 'paused'){
+      t.state = 'paused'; t.left = Math.min(total, Math.max(1, num(x.left)));
+    } else if(x.state === 'done' || x.state === 'ringing'){
+      t.state = 'done'; t.left = 0; t.endAt = num(x.endAt);
+    }
+    out.timers.push(t);
+  });
+  (Array.isArray(data.presets) ? data.presets : []).slice(0, KITCHEN_MAX_PRESETS).forEach(x=>{
+    const total = x && Math.min(KITCHEN_MAX_SECONDS, Math.floor(num(x.total)));
+    if(total >= 1) out.presets.push({ label: label(x.label), total });
+  });
+  return out;
+}

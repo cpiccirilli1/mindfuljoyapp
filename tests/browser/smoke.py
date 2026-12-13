@@ -174,6 +174,18 @@ def main():
         check('saved settings are restored on load',
               pg.input_value('#schemeSelect') == 'lavender' and pg.input_value('#bellSelect') == 'gong' and pg.input_value('#durationSelect') == '45')
         ctx.close()
+        # 10. Kitchen timer
+        ctx, pg = fresh(b, base)
+        pg.click('#moreBtn'); pg.click('[data-open="kitchen"]'); pg.wait_for_timeout(200)
+        pg.click('#ktChips button >> nth=0'); pg.fill('#ktLabel', 'Eggs'); pg.click('#ktStart'); pg.wait_for_timeout(500)
+        pg.click('#ktSave')
+        pg.fill('#ktLabel', 'Tea'); pg.click('#ktChips button >> nth=1'); pg.click('#ktStart'); pg.wait_for_timeout(300)
+        cards = pg.evaluate("document.querySelectorAll('#ktList > *').length")
+        check('kitchen timer: two timers run at once, tab title shows the soonest',
+              cards == 2 and 'Eggs' in pg.title() or 'Tea' in pg.title(), (cards, pg.title()))
+        pg.reload(); pg.wait_for_timeout(400)
+        check('kitchen timers survive a reload', pg.evaluate("document.querySelectorAll('#ktList > *').length") == 2)
+        ctx.close()
         b.close()
     srv.shutdown()
     failed = results.count(False)

@@ -107,3 +107,46 @@ test('savedElapsed follows the clock while running and the saved figure while pa
   assert.equal(C.savedElapsed({ running:true, start:T0 - 90_000, elapsed:0 }, T0), 90);
   assert.equal(C.savedElapsed({ running:false, start:T0 - 90_000, elapsed:42 }, T0), 42);
 });
+
+// ----- kitchen timers -----
+test('parseHMS turns the three boxes into seconds', () => {
+  assert.equal(C.parseHMS(0, 5, 0), 300);
+  assert.equal(C.parseHMS('1', '30', '15'), 5415);
+  assert.equal(C.parseHMS('', '', '45'), 45);
+  assert.equal(C.parseHMS(-3, 'abc', 2.9), 2);          // bad input counts as 0; fractions are dropped
+  assert.equal(C.parseHMS(500, 0, 0), 99 * 3600 + 59 * 60 + 59);   // capped
+});
+
+test('kitchenLeft follows the clock only while running', () => {
+  assert.equal(C.kitchenLeft({ state:'running', endAt: T0 + 90_500, left: 0 }, T0), 90.5);
+  assert.equal(C.kitchenLeft({ state:'running', endAt: T0 - 5, left: 0 }, T0), 0);
+  assert.equal(C.kitchenLeft({ state:'paused', endAt: 0, left: 42 }, T0), 42);
+  assert.equal(C.kitchenLeft({ state:'idle', endAt: 0, left: 600 }, T0), 600);
+  assert.equal(C.kitchenLeft({ state:'ringing', endAt: T0 - 1, left: 9 }, T0), 0);
+});
+
+test('cleanKitchen restores running timers, ends the ones that ran out, and drops rubbish', () => {
+  const saved = {
+    alarm: 'digital',
+    timers: [
+      { id:'a', label:'  Pasta   water ', total: 600, state:'running', endAt: T0 + 300_000 },
+      { id:'b', label:'Eggs', total: 390, state:'running', endAt: T0 - 60_000 },      // ended while closed
+      { id:'c', label:'Rice', total: 900, state:'paused', left: 420 },
+      { id:'d', label:'x'.repeat(60), total: 60, state:'ringing', endAt: T0 - 1000 },
+      { id:'e', label:'bad', total: 0, state:'running', endAt: T0 + 1000 },            // no length: dropped
+      null,
+      { id:'f', total: 30 }, { id:'g', total: 30 }                                      // a fifth valid one is cut
+    ],
+    presets: [{ label:'Soft egg', total: 390 }, { label:'bad', total: 0 }, { label:'Tea', total: 240 }]
+  };
+  const c = C.cleanKitchen(saved, T0);
+  assert.equal(c.alarm, 'digital');
+  assert.equal(c.timers.length, 4);
+  assert.deepEqual(c.timers.map(t => t.state), ['running', 'done', 'paused', 'done']);
+  assert.equal(c.timers[0].label, 'Pasta water');
+  assert.equal(c.timers[0].left, 300);
+  assert.equal(c.timers[2].left, 420);
+  assert.equal(c.timers[3].label.length, 24);
+  assert.deepEqual(c.presets, [{ label:'Soft egg', total: 390 }, { label:'Tea', total: 240 }]);
+  assert.deepEqual(C.cleanKitchen('nope', T0), { timers: [], presets: [], alarm: 'classic' });
+});

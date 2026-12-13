@@ -8,6 +8,7 @@ import './tabs.js';            // tabs and the More menu (also brings in the bre
 import './pomodoro.js';
 import './countup.js';
 import './stopwatch.js';
+import './kitchen.js';     // Kitchen Timer (More menu)
 import './reflect.js';
 import './history.js';     // session history and the History page
 import './theme-menu.js';
