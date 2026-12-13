@@ -110,6 +110,17 @@ def main():
         check('reset does not show the end screen', not pg.is_visible('#doneOverlay'))
         ctx.close()
 
+        # 4c. Install app section in the gear menu: guide note without a prompt, a button when the browser offers one
+        ctx, pg = fresh(b, base)
+        pg.click('#themeBtn')
+        note = pg.inner_text('#installNote')
+        pg.evaluate("()=>{const e=new Event('beforeinstallprompt',{cancelable:true});window.__p=0;e.prompt=()=>{window.__p++};e.userChoice=Promise.resolve({outcome:'dismissed'});window.dispatchEvent(e)}")
+        shown = pg.is_visible('#installBtn')
+        pg.click('#installBtn'); pg.wait_for_timeout(200)
+        check('gear menu: Install app note, then a button that opens the browser prompt',
+              'install' in note.lower() and shown and pg.evaluate('window.__p') == 1 and not pg.is_visible('#installRow'), (note, shown))
+        ctx.close()
+
         # 5. A session that ended while the app was closed is not offered
         ctx, pg = fresh(b, base)
         pg.evaluate("()=>localStorage.setItem('mj.session.v1', JSON.stringify({kind:'timer',dur:'5',custom:'25',total:300,running:true,start:Date.now()-400000,elapsed:0,savedAt:Date.now()}))")

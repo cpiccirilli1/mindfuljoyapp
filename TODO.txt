@@ -40,7 +40,7 @@ FEATURES
     - manifest.webmanifest, sw.js (now cache first, see Nov 24), lotus app icons
 [x] Check install on a real phone (Android Chrome, iPhone Safari) after it is live
 [x] Help link under the timer controls: "Lost on where to start? Click here for FAQs." (opens the guide)
-[ ] "Install app" item in the gear menu (the PWA is installable but only through the
+[x] (built Dec 12: assets/js/app/install-menu.js; Chrome's own installability check reports no errors) "Install app" item in the gear menu (the PWA is installable but only through the
     browser's own option). Add a note for iPhone/iPad (Share > Add to Home Screen),
     and run a Lighthouse installable/icons check
 [x] Faster app start (Nov 24): cache-first service worker, versioned cache stamped by

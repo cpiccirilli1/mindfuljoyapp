@@ -5,6 +5,7 @@
 // browser, and Import reads a file you pick. Importing adds to the history you have and never makes
 // duplicates (every session has its own id).
 import * as H from './history-store.js';
+import './install-menu.js';   // the "Install app" section, added to the same menu just before "Your data"
 import { downloadBackup, readSettings } from './backup.js';
 
 const pop = document.getElementById('themePop');
