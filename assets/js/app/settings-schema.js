@@ -26,6 +26,7 @@ export const SCHEMA = [
   { key:'pattern',         id:'patternSelect' },
   { key:'cycles',          id:'cyclesSelect' },
   { key:'breathSound',     id:'breathSoundSelect' },
+  { key:'breathCount',     id:'breathCountToggle' },
   { key:'segEnabled',      id:'segEnabled' },
   { key:'segCount',        id:'segCount' },
   { key:'pomoFocus',       id:'pomoFocus' },

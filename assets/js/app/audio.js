@@ -261,6 +261,35 @@ const BREATH_CUES = {
   done:   [{ from:392, to:392, at:0,   len:0.9 }, { from:523, to:523, at:0.22, len:1.2 }]
 };
 const BREATH_GAIN = 0.22;   // quiet on purpose; the Bell Settings volume scales it
+// Optional second counter: a quiet tick on every second of a breath phase, booked on the audio clock so the
+// ticks stay even. The first tick of a phase is a little higher so you can hear where each phase starts; when
+// the phase tones are on, that first tick is left out because the tone already marks the start.
+const COUNT_GAIN = 0.13;
+let countBuses = [];
+export function stopBreathCount(){
+  countBuses.forEach(b=>{ try{ b.disconnect(); }catch(e){} });
+  countBuses = [];
+}
+export function playBreathCount(seconds){
+  if(!settings.breathCount) return;
+  try{ ensureAudio(); }catch(e){ return; }
+  const ctx = audioCtx, t0 = ctx.currentTime + 0.02;
+  const peak = Math.max(0.0001, COUNT_GAIN * settings.volume);
+  const bus = ctx.createGain(); bus.connect(ctx.destination);
+  countBuses.push(bus);
+  for(let k = settings.breathSound ? 1 : 0; k < seconds; k++){
+    const start = t0 + k, end = start + 0.12;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(peak, start + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, end);
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = k === 0 ? 880 : 660;
+    osc.connect(g).connect(bus);
+    osc.start(start); osc.stop(end + 0.02);
+  }
+}
 export function playBreathCue(kind){
   if(!settings.breathSound) return;
   const notes = BREATH_CUES[kind];

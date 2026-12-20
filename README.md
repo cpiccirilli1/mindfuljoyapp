@@ -11,7 +11,7 @@ JavaScript, with no server code, database or build step. Open source under the M
   bell (repeating or custom times), volume, a preparation delay, and an optional vibration at the start and end
   (off by default; needs a browser that supports the Vibration API, which most iPhones lack).
 - **History:** streaks, a past-7-days bar chart, a 12-week calendar and recent sessions, kept on the device, under the More menu. Export and Import (gear menu) move it to another device.
-- **Breathe:** box, 4-7-8 and coherent breathing pacer. The circle grows smoothly for the whole inhale and shrinks for the whole exhale. Soft tones (made in the browser, so no sound files or licenses; switch them off with the Sound menu) mark inhale, hold, exhale and the end. **Reflect:** reflection prompts.
+- **Breathe:** box, 4-7-8 and coherent breathing pacer. The circle grows smoothly for the whole inhale and shrinks for the whole exhale. Soft tones (made in the browser, so no sound files or licenses; switch them off with the Sound menu) mark inhale, hold, exhale and the end. An optional **Count seconds** switch adds a quiet tick on every second of each step (booked on the audio clock). **Reflect:** reflection prompts.
 - **More ▾:** a menu of extra timers. **Pomodoro** (focus, short and long breaks, rounds, auto-start, a faint
   theme-tinted tomato behind the ring), **Count Up** (open-ended, optional interval chime) **Stopwatch** and a **Kitchen Timer** (up to four named countdowns, saved presets, a looping alarm)
   (hundredths of a second and up to 99 laps). Only one timer runs at a time.
