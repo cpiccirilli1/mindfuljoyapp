@@ -18,7 +18,7 @@ JavaScript, with no server code, database or build step. Open source under the M
 - **25 color themes** (Light, Dark including a High Contrast theme, and two Pride themes with seven-segment rainbow timer rings; the gear menu opens one group at a time), keyboard shortcuts, screen reader announcements, and a screen
   wake lock during sessions.
 - Header menu (Timer, Articles, About, Privacy Policy, Terms of Service; on phones it also holds Donations), a
-  dismissible updates strip under the header.
+  dismissible updates strip under the header, and a cookie notice.
 - **Works offline and installs** to the home screen or desktop (web app manifest and a service worker).
 - About page with credits, the open source notice and a land acknowledgement linking to native-land.ca.
 
@@ -52,6 +52,7 @@ assets/
                         history-store.js is the history data and maths (no page code, so the tests can
                         run it); data-menu.js adds Export / Import to the gear menu on every page
   js/menu.js          Header menu button and the updates strip (every page)
+  js/consent.js       Cookie notice banner (every page; Reject sends the visitor to google.com)
   js/analytics.js     Optional Cloudflare Web Analytics (cookieless). Does nothing until a token is pasted in; see the file
   js/site.js          Theme menu and Back to top button for the About, Privacy, Terms and Articles pages
   js/pwa.js           Registers the service worker (every page)
