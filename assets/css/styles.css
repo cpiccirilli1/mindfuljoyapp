@@ -713,6 +713,7 @@ html.pride .tomato-bg{ --accent:#e5484d; }
 /* Breathe tab: Cycles and Sound share one row (and wrap on very narrow screens), so the extra control does not push the circle down. */
 .breath-options{ flex-wrap:wrap; justify-content:center; gap:10px 12px; }
 .breath-options label + select + label{ margin-left:8px; }
+.breath-count{ display:inline-flex; align-items:center; gap:10px; white-space:nowrap; margin-left:8px; }
 
   /* ---------- History page (More menu) ---------- */
   .hist{ width:100%; padding:0 2px; }
