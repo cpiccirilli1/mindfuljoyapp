@@ -30,8 +30,7 @@ def set_value(pg, sel, value):
 
 def fresh(browser, base, extra_init=''):
     ctx = browser.new_context(service_workers='block', viewport={'width': 420, 'height': 900})
-    ctx.add_init_script("if(!localStorage.getItem('mj.consent.v1'))localStorage.setItem('mj.consent.v1','accepted');" + extra_init)
-    ctx.route('**/*googlesyndication*', lambda r: r.abort())
+    if extra_init: ctx.add_init_script(extra_init)
     pg = ctx.new_page(); pg.errors = []
     pg.on('pageerror', lambda e: pg.errors.append(str(e)))
     pg.goto(base + '/index.html'); pg.wait_for_timeout(400)
