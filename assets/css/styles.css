@@ -467,6 +467,7 @@
   }
   .update-close:hover{ color:var(--text); background:var(--border); }
 
+
   /* ---------- Cookie consent banner ---------- */
   .consent{
     position:fixed; left:0; right:0; bottom:0; z-index:60;
@@ -610,6 +611,52 @@
   .options-row select{ box-sizing:border-box; }
 
   /* ---- Stopwatch ---- */
+  /* Kitchen Timer */
+  #panel-kitchen{ align-items:stretch; max-width:420px; margin:0 auto; width:100%; }
+  .kt-title{ margin:0 0 12px; font-size:1.15rem; font-weight:600; text-align:center; }
+  .kt-sub-title{ margin:18px 0 8px; font-size:.9rem; font-weight:600; color:var(--text-dim); }
+  .kt-chips{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:12px; }
+  .kt-chips button, .kt-keep, .kt-alarm button, .kt-sec, .kt-preset-go{
+    font:inherit; font-size:.85rem; min-height:40px; padding:6px 14px; border-radius:999px; cursor:pointer;
+    border:1px solid var(--border); background:var(--surface); color:var(--text); }
+  .kt-chips button:hover, .kt-keep:hover, .kt-alarm button:hover, .kt-sec:hover, .kt-preset-go:hover{ background:var(--accent-soft); }
+  .kt-fields{ display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:10px; }
+  .kt-fields label, .kt-name-field{ display:flex; flex-direction:column; gap:4px; font-size:.78rem; color:var(--text-dim); }
+  .kt-fields input, .kt-name-field input{ font:inherit; font-size:1rem; min-height:44px; padding:6px 10px; border-radius:10px;
+    border:1px solid var(--border); background:var(--surface); color:var(--text); width:100%; box-sizing:border-box; text-align:center; }
+  .kt-name-field input{ text-align:left; }
+  .kt-actions{ display:flex; gap:10px; margin-top:12px; }
+  .kt-go{ flex:1; font:inherit; font-weight:600; min-height:46px; border-radius:999px; border:none; cursor:pointer;
+    background:var(--accent-text, var(--accent)); color:var(--bg); }
+  .kt-go:disabled{ opacity:.5; cursor:not-allowed; }
+  .kt-hint{ min-height:1.2em; margin:8px 0 0; font-size:.78rem; color:var(--text-dim); text-align:center; }
+  .kt-presets{ list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px; }
+  .kt-preset{ display:flex; align-items:center; border:1px solid var(--border); border-radius:999px; background:var(--surface); }
+  .kt-preset .kt-preset-go{ border:none; background:transparent; padding-right:6px; }
+  .kt-preset-x, .kt-x{ font:inherit; font-size:1.1rem; line-height:1; width:36px; min-height:36px; border:none; background:transparent; color:var(--text-dim); cursor:pointer; border-radius:50%; }
+  .kt-preset-x:hover, .kt-x:hover{ background:var(--accent-soft); color:var(--text); }
+  .kt-list{ list-style:none; margin:18px 0 0; padding:0; display:flex; flex-direction:column; gap:12px; }
+  .kt-card{ padding:12px 14px 14px; border-radius:16px; border:1px solid var(--border); background:var(--surface); }
+  .kt-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .kt-name{ font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .kt-time{ font-size:2.6rem; font-weight:300; text-align:center; font-variant-numeric:tabular-nums; letter-spacing:.02em; margin:4px 0 6px; }
+  .kt-bar{ height:6px; border-radius:3px; background:var(--ring-track); overflow:hidden; }
+  .kt-fill{ height:100%; background:var(--accent); transition:width .25s linear; }
+  .kt-sub{ margin:8px 0 10px; font-size:.8rem; color:var(--text-dim); text-align:center; }
+  .kt-btns{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+  .kt-main{ flex:1 1 110px; font:inherit; font-weight:600; min-height:44px; border-radius:999px; border:none; cursor:pointer;
+    background:var(--accent-text, var(--accent)); color:var(--bg); }
+  .kt-paused .kt-time, .kt-idle .kt-time{ color:var(--text-dim); }
+  .kt-done .kt-time{ color:var(--text-dim); }
+  .kt-ringing{ border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
+  .kt-ringing .kt-sub{ color:var(--text); font-weight:600; }
+  .kt-ringing .kt-stop{ min-height:52px; font-size:1.05rem; }
+  @media (prefers-reduced-motion:no-preference){ .kt-ringing{ animation:ktFlash 1s ease-in-out infinite; } @keyframes ktFlash{ 50%{ background:var(--accent-soft); } } }
+  .kt-empty{ margin:18px 0 0; font-size:.85rem; color:var(--text-dim); text-align:center; }
+  .kt-empty[hidden], .kt-saved[hidden]{ display:none; }
+  .kt-alarm{ display:flex; align-items:center; gap:10px; justify-content:center; margin-top:22px; font-size:.85rem; color:var(--text-dim); }
+  .kt-alarm select{ font:inherit; min-height:40px; padding:4px 10px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text); }
+  .kt-note{ margin:12px 0 0; font-size:.74rem; line-height:1.5; color:var(--text-dim); text-align:center; }
   .sw-time{ font-size:2.5rem; }
   .sw-lap-btn{ font-size:.82rem; }
   .sw-lap-btn:disabled{ opacity:.45; cursor:default; }
@@ -666,6 +713,7 @@ html.pride .tomato-bg{ --accent:#e5484d; }
 /* Breathe tab: Cycles and Sound share one row (and wrap on very narrow screens), so the extra control does not push the circle down. */
 .breath-options{ flex-wrap:wrap; justify-content:center; gap:10px 12px; }
 .breath-options label + select + label{ margin-left:8px; }
+.breath-count{ display:inline-flex; align-items:center; gap:10px; white-space:nowrap; margin-left:8px; }
 
   /* ---------- History page (More menu) ---------- */
   .hist{ width:100%; padding:0 2px; }

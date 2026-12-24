@@ -11,9 +11,9 @@ JavaScript, with no server code, database or build step. Open source under the M
   bell (repeating or custom times), volume, a preparation delay, and an optional vibration at the start and end
   (off by default; needs a browser that supports the Vibration API, which most iPhones lack).
 - **History:** streaks, a past-7-days bar chart, a 12-week calendar and recent sessions, kept on the device, under the More menu. Export and Import (gear menu) move it to another device.
-- **Breathe:** box, 4-7-8 and coherent breathing pacer. The circle grows smoothly for the whole inhale and shrinks for the whole exhale. Soft tones (made in the browser, so no sound files or licenses; switch them off with the Sound menu) mark inhale, hold, exhale and the end. **Reflect:** reflection prompts.
+- **Breathe:** box, 4-7-8 and coherent breathing pacer. The circle grows smoothly for the whole inhale and shrinks for the whole exhale. Soft tones (made in the browser, so no sound files or licenses; switch them off with the Sound menu) mark inhale, hold, exhale and the end. An optional **Count seconds** switch adds a quiet tick on every second of each step (booked on the audio clock). **Reflect:** reflection prompts.
 - **More ▾:** a menu of extra timers. **Pomodoro** (focus, short and long breaks, rounds, auto-start, a faint
-  theme-tinted tomato behind the ring), **Count Up** (open-ended, optional interval chime) and **Stopwatch**
+  theme-tinted tomato behind the ring), **Count Up** (open-ended, optional interval chime) **Stopwatch** and a **Kitchen Timer** (up to four named countdowns, saved presets, a looping alarm)
   (hundredths of a second and up to 99 laps). Only one timer runs at a time.
 - **25 color themes** (Light, Dark including a High Contrast theme, and two Pride themes with seven-segment rainbow timer rings; the gear menu opens one group at a time), keyboard shortcuts, screen reader announcements, and a screen
   wake lock during sessions.
@@ -25,13 +25,12 @@ JavaScript, with no server code, database or build step. Open source under the M
 ## Files
 
 ```
-index.html            Timer, Breathe, Reflect, Pomodoro, Count Up and Stopwatch tools
+index.html            Timer, Breathe, Reflect, Pomodoro, Count Up, Stopwatch and Kitchen Timer tools
 articles.html         Articles page (lists the guides)
 getting-started.html  The first article: "How to Use Mindful Joy" (copy it to start a new article)
 about.html            About page (features, credits and licenses)
 privacy.html          Privacy Policy
 terms.html            Terms of Service
-ads.txt               Google AdSense publisher line (keep the filename lowercase) (pub-8467685368663778)
 robots.txt            Search engine rules (points to the sitemap)
 sitemap.xml           The public pages, using https://mindfuljoy.app
 manifest.webmanifest  Web app manifest (name, colors, icons) so the site can be installed
@@ -53,7 +52,7 @@ assets/
                         history-store.js is the history data and maths (no page code, so the tests can
                         run it); data-menu.js adds Export / Import to the gear menu on every page
   js/menu.js          Header menu button and the updates strip (every page)
-  js/consent.js       Cookie notice banner (every page)
+  js/consent.js       Cookie notice banner (every page; Reject sends the visitor to google.com)
   js/analytics.js     Optional Cloudflare Web Analytics (cookieless). Does nothing until a token is pasted in; see the file
   js/site.js          Theme menu and Back to top button for the About, Privacy, Terms and Articles pages
   js/pwa.js           Registers the service worker (every page)
@@ -88,24 +87,6 @@ The files can also be uploaded to any other static host. Serve them over HTTPS.
 To test on your computer, run `python3 -m http.server` inside this folder and open http://localhost:8000.
 Opening index.html by double-clicking (a file:// address) works, but browsers block loading the bell audio
 that way, so the app falls back to simple synthesized tones. Use a local server or deploy to hear the real bells.
-
-## Google AdSense
-
-The AdSense loader script (publisher ca-pub-8467685368663778) is in the `<head>` of every page, and
-`ads.txt` contains the publisher line. Search the files for `ADSENSE AD SLOT` to find the comments that mark
-where to paste ad units once they are created in AdSense:
-
-1. `index.html`: AD SLOT 1, below the tools and above the footer.
-2. `about.html`, `privacy.html`, `terms.html`: an ad slot at the end of the article.
-
-Plans: after approval, place ad units on content pages only, and keep them clear of the play, pause and reset
-buttons so they are not tapped by accident. The Privacy Policy and Terms already disclose advertising.
-
-**Cookie notice.** `assets/js/consent.js` shows a banner on every page until the visitor chooses Accept (the
-choice is saved in the browser and the banner stops appearing) or Reject (the visitor is sent to google.com).
-It is a notice only: the AdSense script still loads on every page. After AdSense approves the site, replace it
-with AdSense's own consent message (AdSense, Privacy & messaging), which is the tool meant for visitors in the
-EEA, UK and Switzerland, and update Privacy Policy section 5 to match.
 
 **Articles.** `articles.html` lists the guides and is indexed. To add an article, copy `getting-started.html`,
 change the title, description, `canonical`, `og:url` and Article JSON-LD, list it on `articles.html`, add it to
@@ -142,12 +123,12 @@ Third-party assets keep their own licenses:
 
 - Visitors' settings are saved in their own browser (localStorage): `still.settings.v1` (preferences and the
   current sit/walk segments), `still.layouts.v1` (saved layouts), `mj.history.v1` (finished sessions: id, end time,
-  length, kind) and `mj.consent.v1` (cookie notice choice). Export / Import in the gear menu saves and reads a JSON
+  length, kind). Export / Import in the gear menu saves and reads a JSON
   backup of the history (and, optionally, the settings); imports are checked and merged by session id.
   Nothing is sent to a server by the site itself. The service worker also keeps a saved copy of the site's own
   files in the browser (cache first; run `node tools/stamp-sw.mjs` after changing any site file, it writes the cache version in `sw.js`, and `node --test tests/*.mjs` fails if you forget). The settings
   record also holds the Pomodoro and Count Up options and the vibration switch.
-- Outside requests the pages make: Google AdSense only (the Inter font is self-hosted in `assets/fonts/`).
-  Everything else comes from this site's own files.
+- The pages make no outside requests (the Inter font is self-hosted in `assets/fonts/`). Everything comes from
+  this site's own files.
 - The Ko-fi link and contact email are set in the Donations button (every page header) and in about.html,
   privacy.html and terms.html.

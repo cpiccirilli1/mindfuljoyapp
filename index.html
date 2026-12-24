@@ -54,10 +54,6 @@
 <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/styles.css">
 <script src="assets/js/themes.js"></script>
-<!-- ===== GOOGLE ADSENSE: LOADER (publisher ca-pub-8467685368663778) =====
-     Ad units go in the "ADSENSE AD SLOT" comments further down each page. ===== -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8467685368663778"
-     crossorigin="anonymous"></script>
 </head>
 <body>
 <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
@@ -87,6 +83,7 @@
       <button type="button" class="more-item" role="menuitem" data-open="pomodoro"><strong>Pomodoro</strong><span>Focus sprints with short breaks</span></button>
       <button type="button" class="more-item" role="menuitem" data-open="countup"><strong>Count Up</strong><span>Open-ended, counts time as you sit</span></button>
       <button type="button" class="more-item" role="menuitem" data-open="stopwatch"><strong>Stopwatch</strong><span>Hundredths and lap times</span></button>
+      <button type="button" class="more-item" role="menuitem" data-open="kitchen"><strong>Kitchen Timer</strong><span>Up to four countdowns at once, with names</span></button>
       <p class="more-soon">More timers coming soon.</p>
       <p class="more-group">Your progress</p>
       <button type="button" class="more-item" role="menuitem" data-open="history"><strong>History</strong><span>Streaks and your last few weeks</span></button>
@@ -197,6 +194,10 @@
       <option value="on" selected>On</option>
       <option value="off">Off</option>
     </select>
+    <span class="breath-count">
+      <label for="breathCountToggle">Count seconds</label>
+      <label class="switch"><input type="checkbox" id="breathCountToggle"><span class="slider"></span></label>
+    </span>
   </div>
   <div class="breath-wrap">
     <div class="breath-circle" id="breathCircle"></div>
@@ -287,6 +288,48 @@
   <p class="shortcut-hint">Space: start / pause &middot; R: reset &middot; The ring sweeps once a minute</p>
 </section>
 
+<section class="tab-panel" id="panel-kitchen">
+  <div class="kt-add">
+    <h2 class="kt-title">Kitchen Timer</h2>
+    <div class="kt-chips" id="ktChips" role="group" aria-label="Quick set a time">
+      <button type="button" data-sec="60">1 min</button>
+      <button type="button" data-sec="180">3 min</button>
+      <button type="button" data-sec="300">5 min</button>
+      <button type="button" data-sec="600">10 min</button>
+      <button type="button" data-sec="900">15 min</button>
+      <button type="button" data-sec="1800">30 min</button>
+      <button type="button" data-sec="3600">1 hour</button>
+    </div>
+    <div class="kt-fields">
+      <label for="ktH">Hours<input id="ktH" type="number" inputmode="numeric" min="0" max="99" placeholder="0"></label>
+      <label for="ktM">Minutes<input id="ktM" type="number" inputmode="numeric" min="0" max="59" placeholder="0"></label>
+      <label for="ktS">Seconds<input id="ktS" type="number" inputmode="numeric" min="0" max="59" placeholder="0"></label>
+    </div>
+    <label class="kt-name-field" for="ktLabel">Name (optional)<input id="ktLabel" type="text" maxlength="24" placeholder="Pasta" autocomplete="off"></label>
+    <div class="kt-actions">
+      <button type="button" class="kt-go" id="ktStart">Start timer</button>
+      <button type="button" class="kt-keep" id="ktSave">Save for later</button>
+    </div>
+    <p class="kt-hint" id="ktHint" role="status"></p>
+  </div>
+  <div class="kt-saved" id="ktPresetsWrap" hidden>
+    <h3 class="kt-sub-title">Saved timers</h3>
+    <ul class="kt-presets" id="ktPresets"></ul>
+  </div>
+  <ul class="kt-list" id="ktList" aria-label="Your timers"></ul>
+  <p class="kt-empty" id="ktEmpty">No timers yet. Set a time and tap Start. You can run up to four at once.</p>
+  <div class="kt-alarm">
+    <label for="ktAlarm">Alarm</label>
+    <select id="ktAlarm">
+      <option value="classic">Kitchen timer ring</option>
+      <option value="digital">Digital beeps</option>
+      <option value="bell">Meditation bell</option>
+    </select>
+    <button type="button" id="ktTest">Test</button>
+  </div>
+  <p class="kt-note">The alarm rings until you tap Stop (it gives up after three minutes). Keep this page open while cooking: your phone may delay a sound if the screen locks. The screen stays awake while a timer runs.</p>
+</section>
+
 <section class="tab-panel" id="panel-stopwatch">
   <div class="ring-wrap">
     <svg viewBox="0 0 220 220" aria-hidden="true">
@@ -322,8 +365,6 @@
 </section>
 </main>
 
-<!-- ===== ADSENSE AD SLOT 1 (all tools): place an ad unit here, below the Timer / Breathe / Reflect tools and above the footer.
-     Keep ads well clear of the play, pause and reset buttons so they are never tapped by accident (AdSense policy). ===== -->
 
 <footer>
   <a href="about.html">About</a>
@@ -441,7 +482,7 @@
     <h2 id="doneTitle">Session complete</h2>
     <p class="done-line" id="doneLine"></p>
     <p class="done-stats" id="doneStats"></p>
-    <p class="done-kofi" id="doneKofi" hidden>Mindful Joy is free, and ads and donations keep it running. If it has been useful, you can say thanks with a coffee.
+    <p class="done-kofi" id="doneKofi" hidden>Mindful Joy is free, and donations keep it running. If it has been useful, you can say thanks with a coffee.
       <a href="https://ko-fi.com/cpiccirilli" target="_blank" rel="noopener" id="doneKofiLink">Support on Ko-fi</a></p>
     <div class="done-actions">
       <button type="button" class="done-reflect" id="doneReflect">Reflect on it</button>

@@ -31,7 +31,6 @@ def set_value(pg, sel, value):
 def fresh(browser, base, extra_init=''):
     ctx = browser.new_context(service_workers='block', viewport={'width': 420, 'height': 900})
     ctx.add_init_script("if(!localStorage.getItem('mj.consent.v1'))localStorage.setItem('mj.consent.v1','accepted');" + extra_init)
-    ctx.route('**/*googlesyndication*', lambda r: r.abort())
     pg = ctx.new_page(); pg.errors = []
     pg.on('pageerror', lambda e: pg.errors.append(str(e)))
     pg.goto(base + '/index.html'); pg.wait_for_timeout(400)
@@ -173,6 +172,26 @@ def main():
         pg.reload(); pg.wait_for_timeout(400)
         check('saved settings are restored on load',
               pg.input_value('#schemeSelect') == 'lavender' and pg.input_value('#bellSelect') == 'gong' and pg.input_value('#durationSelect') == '45')
+        ctx.close()
+        # 10. Kitchen timer
+        ctx, pg = fresh(b, base)
+        pg.click('#moreBtn'); pg.click('[data-open="kitchen"]'); pg.wait_for_timeout(200)
+        pg.click('#ktChips button >> nth=0'); pg.fill('#ktLabel', 'Eggs'); pg.click('#ktStart'); pg.wait_for_timeout(500)
+        pg.click('#ktSave')
+        pg.fill('#ktLabel', 'Tea'); pg.click('#ktChips button >> nth=1'); pg.click('#ktStart'); pg.wait_for_timeout(300)
+        cards = pg.evaluate("document.querySelectorAll('#ktList > *').length")
+        check('kitchen timer: two timers run at once, tab title shows the soonest',
+              cards == 2 and 'Eggs' in pg.title() or 'Tea' in pg.title(), (cards, pg.title()))
+        pg.reload(); pg.wait_for_timeout(400)
+        check('kitchen timers survive a reload', pg.evaluate("document.querySelectorAll('#ktList > *').length") == 2)
+        ctx.close()
+        # 11. Breathing: optional second counter
+        ctx, pg = fresh(b, base)
+        pg.click('#tabBtnBreathe')
+        off = not pg.is_checked('#breathCountToggle')
+        pg.evaluate("()=>{const e=document.getElementById('breathCountToggle');e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}))}")
+        pg.wait_for_timeout(500); pg.reload(); pg.wait_for_timeout(400); pg.click('#tabBtnBreathe')
+        check('Breathe: Count seconds is off by default, and the choice is remembered', off and pg.is_checked('#breathCountToggle'))
         ctx.close()
         b.close()
     srv.shutdown()

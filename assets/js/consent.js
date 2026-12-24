@@ -13,8 +13,8 @@
   bar.setAttribute('role', 'region');
   bar.setAttribute('aria-label', 'Cookie consent');
   bar.innerHTML =
-    '<p class="consent-text">This site uses cookies, including cookies from Google for advertising, ' +
-    'and stores your settings on your device. Read our <a href="privacy.html">Privacy Policy</a>. ' +
+    '<p class="consent-text">This site stores your settings on your device. ' +
+    'It does not use advertising cookies. Read our <a href="privacy.html">Privacy Policy</a>. ' +
     'Do you consent?</p>' +
     '<div class="consent-actions">' +
     '<button type="button" class="consent-btn consent-reject">Reject</button>' +

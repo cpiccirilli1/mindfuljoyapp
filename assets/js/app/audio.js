@@ -204,6 +204,52 @@ export function playBell(kind, soundBooked){
 }
 prefetchSoon();
 
+// ----- Kitchen timer alarms -----
+// Made in the browser (no sound files). 'classic' imitates a wind-up kitchen timer: a hammer rattling against a
+// small bell, about 18 strikes a second for a second and a half. 'digital' is the four-beep pattern of an oven.
+// Each call plays one burst and returns its length in seconds; kitchen.js repeats it until the alarm is stopped.
+let kitchenNodes = [];
+export function playKitchenAlarm(style){
+  if(style === 'bell'){ playSound(settings.bellSound, 2, 0.9); return 5; }
+  try{ ensureAudio(); }catch(e){ return 0; }
+  const ctx = audioCtx, t0 = ctx.currentTime + 0.03;
+  const master = ctx.createGain();
+  master.gain.value = Math.max(0.0001, 0.5 * settings.volume);
+  master.connect(ctx.destination);
+  kitchenNodes.push(master);
+  const tone = (type, freq, at, len, peak)=>{
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t0 + at);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + at + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + len);
+    osc.connect(g).connect(master);
+    osc.start(t0 + at); osc.stop(t0 + at + len + 0.02);
+    kitchenNodes.push(osc);
+    osc.onended = ()=>{ kitchenNodes = kitchenNodes.filter(x=> x !== osc); };
+  };
+  const finish = len =>{ setTimeout(()=>{ kitchenNodes = kitchenNodes.filter(x=> x !== master); try{ master.disconnect(); }catch(e){} }, (len + 1) * 1000); return len; };
+  if(style === 'digital'){
+    for(let group=0; group<2; group++){
+      for(let i=0;i<4;i++) tone('square', 2400, group*0.9 + i*0.16, 0.09, 0.32);
+    }
+    return finish(2.2);
+  }
+  // classic: each strike is a bright, quickly fading bell (two inharmonic partials), slightly uneven like a real hammer
+  const strikes = 27, gap = 1 / 18;
+  for(let i=0;i<strikes;i++){
+    const at = i * gap + (Math.random() - 0.5) * 0.008;
+    const lift = 1 + (Math.random() - 0.5) * 0.012;
+    tone('sine', 2650 * lift, at, 0.17, i % 2 ? 0.42 : 0.55);
+    tone('sine', 4100 * lift, at, 0.09, 0.22);
+  }
+  return finish(strikes * gap + 0.3);
+}
+export function stopKitchenAlarm(){
+  kitchenNodes.forEach(n=>{ try{ if(n.stop) n.stop(); else n.disconnect(); }catch(e){} });
+  kitchenNodes = [];
+}
+
 // ----- Gentle cues for the breathing pacer -----
 // Short, soft tones made right in the browser (a sine wave with a gentle fade in and out), so there are
 // no sound files and nothing to license. Inhale glides up, exhale glides down, hold is one steady note.
@@ -215,6 +261,35 @@ const BREATH_CUES = {
   done:   [{ from:392, to:392, at:0,   len:0.9 }, { from:523, to:523, at:0.22, len:1.2 }]
 };
 const BREATH_GAIN = 0.22;   // quiet on purpose; the Bell Settings volume scales it
+// Optional second counter: a quiet tick on every second of a breath phase, booked on the audio clock so the
+// ticks stay even. The first tick of a phase is a little higher so you can hear where each phase starts; when
+// the phase tones are on, that first tick is left out because the tone already marks the start.
+const COUNT_GAIN = 0.13;
+let countBuses = [];
+export function stopBreathCount(){
+  countBuses.forEach(b=>{ try{ b.disconnect(); }catch(e){} });
+  countBuses = [];
+}
+export function playBreathCount(seconds){
+  if(!settings.breathCount) return;
+  try{ ensureAudio(); }catch(e){ return; }
+  const ctx = audioCtx, t0 = ctx.currentTime + 0.02;
+  const peak = Math.max(0.0001, COUNT_GAIN * settings.volume);
+  const bus = ctx.createGain(); bus.connect(ctx.destination);
+  countBuses.push(bus);
+  for(let k = settings.breathSound ? 1 : 0; k < seconds; k++){
+    const start = t0 + k, end = start + 0.12;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(peak, start + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, end);
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = k === 0 ? 880 : 660;
+    osc.connect(g).connect(bus);
+    osc.start(start); osc.stop(end + 0.02);
+  }
+}
 export function playBreathCue(kind){
   if(!settings.breathSound) return;
   const notes = BREATH_CUES[kind];

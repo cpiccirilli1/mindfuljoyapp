@@ -1,7 +1,7 @@
 // Breathing pacer tab.
 import { $, setPlayIcon } from './dom.js';
 import { settings } from './state.js';
-import { playBreathCue, ensureAudio } from './audio.js';
+import { playBreathCue, playBreathCount, stopBreathCount, ensureAudio } from './audio.js';
 import { acquireWake } from './wake.js';
 import { registerActivity, maybeRelease } from './activity.js';
 import { recordSession } from './history.js';
@@ -41,6 +41,7 @@ function breathStep(){
   if(name === 'Inhale') moveCircle(1, secs);
   else if(name === 'Exhale') moveCircle(MIN_SCALE, secs);
   playBreathCue(name.toLowerCase());
+  stopBreathCount(); playBreathCount(secs);
   breathStepIdx++;
   breathTimer = setTimeout(breathStep, secs*1000);
 }
@@ -59,6 +60,7 @@ export function stopBreathing(){
   if(wasRunning) recordSession('breath', (Date.now() - breathStartedAt)/1000);
   maybeRelease();
   if(breathTimer){ clearTimeout(breathTimer); breathTimer = null; }
+  stopBreathCount();
   patternSelect.disabled = false; cyclesSelect.disabled = false;
   setPlayIcon(breathPlayBtn, false);
   breathLabel.textContent = 'Ready';
@@ -69,5 +71,6 @@ export function stopBreathing(){
 registerActivity('breathing', { isRunning: ()=> breathRunning, pause: stopBreathing });
 
 breathPlayBtn.addEventListener('click', ()=>{ breathRunning ? stopBreathing() : startBreathing(); });
+$('breathCountToggle').addEventListener('change', e=>{ settings.breathCount = e.target.checked; if(!e.target.checked) stopBreathCount(); });
 $('breathSoundSelect').addEventListener('change', e=>{ settings.breathSound = e.target.value === 'on'; });
 patternSelect.addEventListener('change', ()=>{ if(!breathRunning){ breathStepIdx=0; breathCycle=1; } });

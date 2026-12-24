@@ -60,12 +60,12 @@ FEATURES
 SEO, TRUST AND POLISH (Oct 25)
 -----------------------------
 [x] Home page FAQ written, then moved into the guide article (getting-started.html);
-    the home page itself now has no text under the timer (revisit if AdSense
-    asks for more content on the home page)
+    the home page itself now has no text under the timer (revisit if the home
+    page needs more text)
 [x] Structured data (WebApplication, JSON-LD) on the home page
 [x] Unique titles and descriptions on every page; sitemap dates
 [x] Self-host the Inter font (assets/fonts); removed Google Fonts; Privacy,
-    About and README updated (AdSense is now the only outside request)
+    About and README updated (the pages now make no outside requests)
 [~] Visitor counts (Cloudflare Web Analytics, no cookies): code is ready in
     assets/js/analytics.js and does nothing until a token is pasted in.
     To finish: enable Web Analytics for mindfuljoy.app in the Cloudflare
@@ -94,15 +94,11 @@ SITE / OPS
 [x] When articles are published: add them to About features and to the
     Terms (written content is general information, not medical advice)
 [x] Merge dev into main after the dev preview is approved (done Oct 18)
-[ ] After AdSense approval: replace the current cookie banner (Accept /
-    Reject-to-google.com) with AdSense's own consent message
-    (Privacy & messaging). Keep the current banner until then.
 [x] Change "Meditation Timer (mindfuljoy.app)" to "Mindful Joy" in the
     About, Privacy, and Terms body text
 [x] Hamburger menu layout: under the title, or beside it (beside, done)
 [x] Update README (old name and file list; add Articles page, menu,
     consent banner, wrangler.jsonc)
-[ ] After AdSense approval: place ad units on content pages only
 [x] When articles are published: remove noindex from articles.html and
     add it to sitemap.xml
 
@@ -112,7 +108,7 @@ LAYOUT FIXES
 
 MONEY IDEAS (Nov 1-8 discussion, nothing built yet)
 --------------------------------------------------
-[ ] Ko-fi supporter tier: ad-free mode and extra themes, honor-system (the code is MIT, so locks are bypassable)
+[ ] Ko-fi supporter tier: extra themes, honor-system (the code is MIT, so locks are bypassable)
 [ ] Sellable content packs (guided audio, a course, printable journals) via Ko-fi or Gumroad
 [ ] Possible later: cloud sync of history (needs accounts + a backend; would change the
     "everything stays on your device" promise)
@@ -120,8 +116,8 @@ MONEY IDEAS (Nov 1-8 discussion, nothing built yet)
     Bookshop.org (books), networks Impact / ShareASale (Awin) / CJ, and direct programs from
     cushion, singing bowl and incense makers (check each program's current terms)
 [ ] Mindfulness article: optional "Books to start with" box once a program is joined
-[ ] Later option: Android app for F-Droid (bundled wrapper such as Capacitor, built from source,
-    AdSense stripped out via a build flag; donation link in the listing). A TWA is a poor fit.
+[ ] Later option: Android app for F-Droid (bundled wrapper such as Capacitor, built from source;
+    donation link in the listing). A TWA is a poor fit.
     Google Play via PWABuilder is the easy store route ($25 once)
 
 CODE REVIEW (Dec 2 2026): suggestions, most valuable first
