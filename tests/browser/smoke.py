@@ -193,6 +193,14 @@ def main():
         pg.wait_for_timeout(500); pg.reload(); pg.wait_for_timeout(400); pg.click('#tabBtnBreathe')
         check('Breathe: Count seconds is off by default, and the choice is remembered', off and pg.is_checked('#breathCountToggle'))
         ctx.close()
+        # 12. Breathing circle holds still when the device asks for reduced motion
+        ctx = b.new_context(service_workers='block', viewport={'width': 420, 'height': 900}, reduced_motion='reduce')
+        ctx.add_init_script("localStorage.setItem('mj.consent.v1','accepted');")
+        pg = ctx.new_page(); pg.goto(base + '/index.html'); pg.wait_for_timeout(400); pg.click('#tabBtnBreathe')
+        t = "getComputedStyle(document.querySelector('.breath-circle')).transform"
+        before = pg.evaluate(t); pg.click('#breathPlayBtn'); pg.wait_for_timeout(1500)
+        check('Breathe: with reduced motion the circle does not change size', pg.evaluate(t) == before, (before, pg.evaluate(t)))
+        pg.click('#breathPlayBtn'); ctx.close()
         b.close()
     srv.shutdown()
     failed = results.count(False)
