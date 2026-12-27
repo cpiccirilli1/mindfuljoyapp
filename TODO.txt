@@ -51,8 +51,8 @@ FEATURES
 [x] Update-available message: not needed, new versions take over silently (sw.js skipWaiting)
 [x] "Test sound" (done Dec 8 as code review #9: the start/end bell already had Preview; added Preview interval bell)
     Original idea: let people check their volume and the phone's silent switch before a session
-[ ] Respect the device's "reduce motion" setting for the breathing circle
-    (gentler or no growing animation)
+[x] Respect the device's "reduce motion" setting for the breathing circle (built Dec 26: the circle stays
+    still and the words, cycle count and optional tones carry the rhythm; a CSS rule in styles.css)
 [x] End-of-session screen (built Dec 8: assets/js/app/end-screen.js). Thank-you, today's total and streak, a
     Ko-fi note once a day, and a "Reflect on it" button. No "log it" button: finished sessions are already
     recorded for the streak automatically
