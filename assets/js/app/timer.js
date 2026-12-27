@@ -12,6 +12,10 @@ import { recordSession } from './history.js';
 import { showEndScreen } from './end-screen.js';
 
 // ----- Session length menu -----
+$('hideTimeToggle').addEventListener('change', e=>{
+  settings.hideTime = e.target.checked;
+  document.body.classList.toggle('time-hidden', e.target.checked);
+});
 const durationSelect = $('durationSelect');
 for(let m=5; m<=60; m+=5){
   const opt = document.createElement('option');

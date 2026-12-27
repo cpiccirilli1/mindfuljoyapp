@@ -7,7 +7,8 @@ export const settings = {
   prepSeconds: 5, bellSound: 'bowl', startCount: 1, endCount: 1,
   segEnabled: true, segCount: 1, volume: 1, vibrate: false,
   breathSound: true,   // soft tones for the breathing pacer (separate from the bells)
-  breathCount: false   // a quiet tick on every second of each breath phase (optional)
+  breathCount: false,  // a quiet tick on every second of each breath phase (optional)
+  hideTime: false      // blur the numbers on the Timer ring (optional)
 };
 
 // ready becomes true once saved settings have been loaded. Until then, changing a control
