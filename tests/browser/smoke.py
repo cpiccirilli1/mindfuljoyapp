@@ -201,6 +201,14 @@ def main():
         before = pg.evaluate(t); pg.click('#breathPlayBtn'); pg.wait_for_timeout(1500)
         check('Breathe: with reduced motion the circle does not change size', pg.evaluate(t) == before, (before, pg.evaluate(t)))
         pg.click('#breathPlayBtn'); ctx.close()
+        # 13. Hide the time on the Timer ring
+        ctx, pg = fresh(b, base)
+        pg.click('.eye-btn'); pg.wait_for_timeout(300)
+        blurred = pg.evaluate("getComputedStyle(document.getElementById('timeDisplay')).filter").startswith('blur')
+        pg.reload(); pg.wait_for_timeout(400)
+        check('Timer: the eye button blurs the time, and the choice is remembered',
+              blurred and pg.evaluate("document.body.classList.contains('time-hidden')"))
+        ctx.close()
         b.close()
     srv.shutdown()
     failed = results.count(False)

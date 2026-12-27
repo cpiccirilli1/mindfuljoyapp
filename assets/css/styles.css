@@ -141,6 +141,16 @@
   .kind{ font-size:.7rem; font-weight:600; text-transform:uppercase; letter-spacing:.16em; color:var(--text-dim); opacity:.85; }
   .phase{ font-size:.8rem; color:var(--text-dim); letter-spacing:.04em; min-height:1.1em; }
 
+  /* Eye button inside the ring: blurs the numbers (the Timer tab only) so you are not tempted to watch the clock. */
+  .eye-btn{ position:relative; display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; margin-top:2px; border-radius:50%; cursor:pointer; color:var(--text-dim); }
+  .eye-btn:hover{ color:var(--text); }
+  .eye-btn:has(input:focus-visible){ outline:2px solid var(--accent); outline-offset:1px; }
+  .eye-btn svg{ transform:none; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .eye-btn .eye-off{ display:none; }
+  body.time-hidden .eye-btn .eye-open{ display:none; }
+  body.time-hidden .eye-btn .eye-off{ display:block; }
+  body.time-hidden #timeDisplay, body.time-hidden #segStatus{ filter:blur(12px); user-select:none; }
+
   .duration-row{ display:flex; align-items:center; gap:10px; color:var(--text-dim); font-size:.9rem; margin-bottom:26px; }
   select{
     appearance:none; background:var(--surface); color:var(--text); border:1px solid var(--border);
