@@ -16,8 +16,8 @@ JavaScript, with no server code, database or build step. Open source under the M
   theme-tinted tomato behind the ring), **Count Up** (open-ended, optional interval chime) **Stopwatch** and a **Kitchen Timer** (up to four named countdowns, saved presets, a looping alarm)
   (hundredths of a second and up to 99 laps). Only one timer runs at a time.
 - **25 color themes** (Light, Dark including a High Contrast theme, and two Pride themes with seven-segment rainbow timer rings; the gear menu opens one group at a time), keyboard shortcuts, screen reader announcements, and a screen
-- **Hide the time:** an eye button inside the Timer ring blurs the numbers (remembered on the device).
   wake lock during sessions.
+- **Hide the time:** an eye button inside the Timer ring blurs the numbers (remembered on the device).
 - Header menu (Timer, Articles, About, Privacy Policy, Terms of Service; on phones it also holds Donations), a
   dismissible updates strip under the header, and a cookie notice.
 - **Works offline and installs** to the home screen or desktop (web app manifest and a service worker).
